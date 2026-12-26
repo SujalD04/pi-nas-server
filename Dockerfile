@@ -1,5 +1,5 @@
 # Multi-stage Dockerfile optimized for Raspberry Pi (arm64 / armv7 / amd64)
-FROM rust:1.82-slim-bookworm AS builder
+FROM rust:slim-bookworm AS builder
 
 WORKDIR /app
 
