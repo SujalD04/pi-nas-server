@@ -27,7 +27,14 @@ pi-nas-server/
 │   └── web/
 │       └── index.html        # Zero-dependency drag-and-drop web UI
 └── tests/
-    └── integration.rs        # End-to-end HTTP integration tests using a temp directory
+    ├── unit.rs               # Unit tests (config math, path safety, temp file filtering)
+    ├── functional.rs         # Functional tests (UI HTML, overwrite, empty multipart, error codes)
+    ├── integration.rs        # End-to-end HTTP integration tests using a temp directory
+    └── performance.rs        # Throughput (20 MB stream) & concurrency benchmarks
+.github/
+└── workflows/
+    ├── ci.yml                # Format, clippy, full test suite, and Docker build check
+    └── deploy.yml            # Self-hosted Pi runner: pull, rebuild, healthcheck, verify /data
 ```
 
 ### Why HTTP instead of FTP?
@@ -103,12 +110,40 @@ curl -H "Authorization: Bearer <TOKEN>" http://<PI_IP>:8080/api/files
 
 On any machine with Rust installed (or inside a Rust container on the Pi):
 ```bash
-cargo test
+cargo test -- --nocapture
+# or via Docker:
+docker run --rm -v "$PWD":/app -w /app rust:slim-bookworm cargo test -- --nocapture
 ```
-The integration tests in `tests/integration.rs` spin up the real Axum router against an isolated temporary directory — no Seagate drive needed. They verify:
-- Health & disk usage endpoints
-- `mkdir` → `PUT` upload → list → download → delete round-trip
-- Multipart form upload
-- Path traversal protection (`../` and URL-encoded variants)
-- Upload size limit enforcement (`413 Payload Too Large`)
-- Optional Bearer & `?token=` auth middleware (with `/api/health` remaining open)
+Test suites included:
+- `tests/unit.rs` — config defaults/math, safe path resolution, traversal & null-byte rejection, `.pi-nas-part-*` filtering
+- `tests/functional.rs` — dashboard HTML serving, file overwrite semantics, empty multipart rejection, directory-download & missing-delete handling
+- `tests/integration.rs` — health, storage stats, `mkdir` → `PUT` → list → download → delete, multipart upload, path traversal blocking, upload size limit, optional Bearer/`?token=` auth
+- `tests/performance.rs` — 20 MB streaming upload/download throughput & 50 concurrent `/api/health` requests
+
+---
+
+## Static IP, Boot Auto-Start & Local DNS
+
+1. **Static IP (Router DHCP Reservation recommended):**
+   Bind your Pi's MAC address (`ip link show`) to a fixed IP (e.g. `192.168.1.50`) in your router admin page.
+2. **Auto-start Docker on boot:**
+   ```bash
+   sudo systemctl enable docker containerd
+   ```
+   `docker-compose.yml` uses `restart: unless-stopped` and `create_host_path: false` so it auto-starts on boot and refuses to silently fall back to the SD card if the drive is unplugged.
+3. **Local domain name:**
+   - **Zero-config `.local`:**
+     ```bash
+     sudo apt install -y avahi-daemon
+     sudo systemctl enable --now avahi-daemon
+     sudo hostnamectl set-hostname pinas
+     ```
+     Access at `http://pinas.local:8080`.
+   - **Custom domain (e.g. `http://nas.lan`):** point `nas.lan` → Pi static IP in your router DNS or Pi-hole / AdGuard Home, and optionally add a Caddy reverse proxy on port `80`.
+
+---
+
+## CI/CD & Deployment Monitoring (GitHub Actions)
+
+- `.github/workflows/ci.yml` — runs `cargo fmt -- --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -- --nocapture`, and `docker build` on every push/PR to `main`.
+- `.github/workflows/deploy.yml` — runs on a **self-hosted GitHub Actions runner on your Pi** (outbound connection only — no public IP or port forwarding needed). When CI passes on `main`, it pulls, rebuilds, restarts the container, verifies `/api/health`, and checks `df -h /data`.

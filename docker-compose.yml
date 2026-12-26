@@ -16,8 +16,14 @@ services:
       ALLOW_CORS: "${ALLOW_CORS:-true}"
       RUST_LOG: "${RUST_LOG:-info}"
     volumes:
-      # Bind-mount your Raspberry Pi Seagate USB drive mountpoint into /data
-      - "${SEAGATE_MOUNT:-/mnt/seagate}:/data"
+      # Bind-mount your Raspberry Pi Seagate USB drive mountpoint into /data.
+      # Long syntax + create_host_path: false prevents silently writing to the SD card
+      # if the drive is unplugged or not yet mounted.
+      - type: bind
+        source: "${SEAGATE_MOUNT:-/mnt/seagate}"
+        target: /data
+        bind:
+          create_host_path: false
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
       interval: 30s

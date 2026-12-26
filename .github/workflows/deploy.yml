@@ -1,0 +1,40 @@
+name: Deploy to Raspberry Pi
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: [self-hosted, linux, ARM64]
+    steps:
+      - name: Pull latest code
+        working-directory: /home/pi/pi-nas-server
+        run: git pull --ff-only origin main
+
+      - name: Rebuild and restart container
+        working-directory: /home/pi/pi-nas-server
+        run: docker compose up --build -d
+
+      - name: Wait and verify healthcheck
+        working-directory: /home/pi/pi-nas-server
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS http://127.0.0.1:8080/api/health; then
+              echo ""
+              echo "Deployment healthy!"
+              docker compose ps
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Health check failed!"
+          docker compose logs --tail=50
+          exit 1
+
+      - name: Verify Seagate mount inside container
+        run: docker exec pi-nas-server df -h /data
