@@ -1,0 +1,38 @@
+# Multi-stage Dockerfile optimized for Raspberry Pi (arm64 / armv7 / amd64)
+FROM rust:1.82-slim-bookworm AS builder
+
+WORKDIR /app
+
+# Copy manifest first to cache dependencies across code edits
+COPY Cargo.toml ./
+RUN mkdir -p src && echo "fn main() {}" > src/main.rs && echo "" > src/lib.rs
+RUN cargo build --release && rm -rf src target/release/pi-nas-server target/release/deps/pi_nas_server*
+
+# Copy real source and build release binary
+COPY src ./src
+RUN cargo build --release
+
+# Minimal runtime image
+FROM debian:bookworm-slim AS runtime
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /app/target/release/pi-nas-server /usr/local/bin/pi-nas-server
+
+RUN mkdir -p /data
+
+ENV BIND_HOST=0.0.0.0 \
+    PORT=8080 \
+    STORAGE_DIR=/data \
+    MAX_UPLOAD_MB=10240 \
+    ALLOW_CORS=true \
+    RUST_LOG=info
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:${PORT}/api/health || exit 1
+
+ENTRYPOINT ["/usr/local/bin/pi-nas-server"]

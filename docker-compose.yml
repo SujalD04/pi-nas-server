@@ -1,0 +1,26 @@
+services:
+  pi-nas-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pi-nas-server
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      BIND_HOST: "0.0.0.0"
+      PORT: "8080"
+      STORAGE_DIR: "/data"
+      MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-10240}"
+      AUTH_TOKEN: "${AUTH_TOKEN:-}"
+      ALLOW_CORS: "${ALLOW_CORS:-true}"
+      RUST_LOG: "${RUST_LOG:-info}"
+    volumes:
+      # Bind-mount your Raspberry Pi Seagate USB drive mountpoint into /data
+      - "${SEAGATE_MOUNT:-/mnt/seagate}:/data"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pi NAS Server</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #f87171;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px; margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.4rem; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.15); color: var(--ok); font-weight: 600;
+    }
+    .stats {
+      font-size: 0.85rem; color: var(--muted); background: var(--card);
+      border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+    .dropzone {
+      border: 2px dashed var(--border); border-radius: 10px; padding: 24px;
+      text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone.drag { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    .dropzone p { margin: 6px 0; color: var(--muted); font-size: 0.92rem; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .breadcrumbs { font-size: 0.9rem; color: var(--muted); word-break: break-all; }
+    .breadcrumbs button {
+      background: none; border: none; color: var(--accent);
+      cursor: pointer; font: inherit; padding: 0;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button.btn {
+      background: var(--accent); color: #0f172a; border: none;
+      border-radius: 7px; padding: 7px 14px; font-weight: 600;
+      cursor: pointer; font-size: 0.85rem;
+    }
+    button.btn:hover { background: var(--accent-hover); }
+    button.btn.secondary {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+    }
+    button.btn.danger {
+      background: transparent; color: var(--danger); border: 1px solid rgba(248,113,113,0.4);
+      padding: 4px 10px; font-size: 0.78rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .name-btn {
+      background: none; border: none; color: var(--text); cursor: pointer;
+      font: inherit; padding: 0; text-decoration: none;
+    }
+    .name-btn.dir { color: var(--accent); font-weight: 500; }
+    .right { text-align: right; }
+    .progress { margin-top: 10px; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; display: none; }
+    .progress > div { height: 100%; background: var(--accent); width: 0%; transition: width 0.1s; }
+    .status-msg { font-size: 0.85rem; color: var(--muted); margin-top: 8px; min-height: 1.2em; }
+    .empty { text-align: center; color: var(--muted); padding: 28px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Pi NAS Server <span class="badge">LIVE</span></h1>
+      <div class="stats" id="storageStats">Checking Seagate drive...</div>
+    </header>
+
+    <div class="card">
+      <div class="dropzone" id="dropzone">
+        <strong>Drop files here or click to upload</strong>
+        <p>Files stream straight to the Raspberry Pi Seagate USB drive</p>
+        <input type="file" id="fileInput" multiple hidden />
+      </div>
+      <div class="progress" id="progressBar"><div id="progressFill"></div></div>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="breadcrumbs" id="breadcrumbs"></div>
+        <div class="actions">
+          <button class="btn secondary" id="tokenBtn" type="button">Auth Token</button>
+          <button class="btn secondary" id="mkdirBtn" type="button">+ New Folder</button>
+          <button class="btn secondary" id="refreshBtn" type="button">Refresh</button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th class="right">Size</th>
+            <th class="right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="fileRows">
+          <tr><td colspan="3" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let currentPath = "";
+    let authToken = localStorage.getItem("pi_nas_token") || "";
+
+    const fmtBytes = (b) => {
+      if (!b) return "0 B";
+      const u = ["B", "KB", "MB", "GB", "TB"];
+      const i = Math.min(Math.floor(Math.log(b) / Math.log(1024)), u.length - 1);
+      return `${(b / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${u[i]}`;
+    };
+
+    const authHeaders = () => authToken ? { Authorization: `Bearer ${authToken}` } : {};
+    const withTokenQuery = (url) => authToken ? `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(authToken)}` : url;
+    const setStatus = (msg, isErr = false) => {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.style.color = isErr ? "#f87171" : "#94a3b8";
+    };
+
+    async function loadStorage() {
+      try {
+        const res = await fetch("/api/storage", { headers: authHeaders() });
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById("storageStats").textContent =
+          `${fmtBytes(d.used_bytes)} used / ${fmtBytes(d.total_bytes)} total (${fmtBytes(d.available_bytes)} free)`;
+      } catch {
+        document.getElementById("storageStats").textContent = "Drive stats unavailable";
+      }
+    }
+
+    function renderBreadcrumbs() {
+      const bc = document.getElementById("breadcrumbs");
+      bc.innerHTML = "";
+      const rootBtn = document.createElement("button");
+      rootBtn.textContent = "/ (Seagate)";
+      rootBtn.onclick = () => { currentPath = ""; refresh(); };
+      bc.appendChild(rootBtn);
+
+      if (!currentPath) return;
+      const parts = currentPath.split("/").filter(Boolean);
+      let acc = "";
+      for (const p of parts) {
+        acc = acc ? `${acc}/${p}` : p;
+        const target = acc;
+        bc.appendChild(document.createTextNode(" / "));
+        const b = document.createElement("button");
+        b.textContent = p;
+        b.onclick = () => { currentPath = target; refresh(); };
+        bc.appendChild(b);
+      }
+    }
+
+    async function loadFiles() {
+      renderBreadcrumbs();
+      const tbody = document.getElementById("fileRows");
+      try {
+        const res = await fetch(`/api/files?path=${encodeURIComponent(currentPath)}`, { headers: authHeaders() });
+        if (res.status === 401) {
+          tbody.innerHTML = `<tr><td colspan="3" class="empty">Auth required. Click "Auth Token" to enter your token.</td></tr>`;
+          return;
+        }
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: res.statusText }));
+          setStatus(err.error || "Failed to list files", true);
+          return;
+        }
+        const data = await res.json();
+        if (!data.entries.length) {
+          tbody.innerHTML = `<tr><td colspan="3" class="empty">This folder is empty.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = "";
+        for (const item of data.entries) {
+          const tr = document.createElement("tr");
+          const tdName = document.createElement("td");
+          if (item.is_dir) {
+            const btn = document.createElement("button");
+            btn.className = "name-btn dir";
+            btn.textContent = `📁 ${item.name}`;
+            btn.onclick = () => { currentPath = item.path; refresh(); };
+            tdName.appendChild(btn);
+          } else {
+            const a = document.createElement("a");
+            a.className = "name-btn";
+            a.textContent = `📄 ${item.name}`;
+            a.href = withTokenQuery(`/api/download/${item.path.split("/").map(encodeURIComponent).join("/")}`);
+            tdName.appendChild(a);
+          }
+
+          const tdSize = document.createElement("td");
+          tdSize.className = "right";
+          tdSize.textContent = item.is_dir ? "—" : fmtBytes(item.size);
+
+          const tdAct = document.createElement("td");
+          tdAct.className = "right";
+          const del = document.createElement("button");
+          del.className = "btn danger";
+          del.textContent = "Delete";
+          del.onclick = async () => {
+            if (!confirm(`Delete "${item.name}"?`)) return;
+            const r = await fetch(`/api/files/${item.path.split("/").map(encodeURIComponent).join("/")}`, {
+              method: "DELETE", headers: authHeaders()
+            });
+            if (!r.ok) {
+              const e = await r.json().catch(() => ({ error: r.statusText }));
+              setStatus(e.error || "Delete failed", true);
+              return;
+            }
+            setStatus(`Deleted ${item.name}`);
+            refresh();
+          };
+          tdAct.appendChild(del);
+
+          tr.append(tdName, tdSize, tdAct);
+          tbody.appendChild(tr);
+        }
+      } catch (e) {
+        setStatus(`Network error: ${e.message}`, true);
+      }
+    }
+
+    function uploadFiles(files) {
+      if (!files.length) return;
+      const fd = new FormData();
+      for (const f of files) fd.append("file", f, f.name);
+
+      const xhr = new XMLHttpRequest();
+      const bar = document.getElementById("progressBar");
+      const fill = document.getElementById("progressFill");
+      bar.style.display = "block";
+      fill.style.width = "0%";
+      setStatus(`Uploading ${files.length} file(s)...`);
+
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) fill.style.width = `${Math.round((ev.loaded / ev.total) * 100)}%`;
+      };
+      xhr.onload = () => {
+        bar.style.display = "none";
+        if (xhr.status >= 200 && xhr.status < 300) {
+          setStatus(`Uploaded ${files.length} file(s) successfully.`);
+          refresh();
+        } else {
+          let msg = xhr.statusText;
+          try { msg = JSON.parse(xhr.responseText).error || msg; } catch {}
+          setStatus(`Upload failed: ${msg}`, true);
+        }
+      };
+      xhr.onerror = () => { bar.style.display = "none"; setStatus("Upload failed (network error)", true); };
+      xhr.open("POST", `/api/upload?path=${encodeURIComponent(currentPath)}`);
+      if (authToken) xhr.setRequestHeader("Authorization", `Bearer ${authToken}`);
+      xhr.send(fd);
+    }
+
+    function refresh() { loadStorage(); loadFiles(); }
+
+    const dz = document.getElementById("dropzone");
+    const fi = document.getElementById("fileInput");
+    dz.onclick = () => fi.click();
+    fi.onchange = () => { uploadFiles(fi.files); fi.value = ""; };
+    dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag"); };
+    dz.ondragleave = () => dz.classList.remove("drag");
+    dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("drag"); uploadFiles(e.dataTransfer.files); };
+
+    document.getElementById("refreshBtn").onclick = refresh;
+    document.getElementById("mkdirBtn").onclick = async () => {
+      const name = prompt("New folder name:");
+      if (!name || !name.trim()) return;
+      const target = currentPath ? `${currentPath}/${name.trim()}` : name.trim();
+      const r = await fetch("/api/mkdir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ path: target })
+      });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({ error: r.statusText }));
+        setStatus(e.error || "Could not create folder", true);
+        return;
+      }
+      setStatus(`Created folder ${target}`);
+      refresh();
+    };
+    document.getElementById("tokenBtn").onclick = () => {
+      const t = prompt("Enter AUTH_TOKEN (leave blank to clear):", authToken);
+      if (t === null) return;
+      authToken = t.trim();
+      localStorage.setItem("pi_nas_token", authToken);
+      refresh();
+    };
+
+    refresh();
+  </script>
+</body>
+</html>
