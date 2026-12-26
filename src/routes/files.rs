@@ -29,7 +29,10 @@ pub struct DownloadQuery {
 impl DownloadQuery {
     fn is_inline(&self) -> bool {
         matches!(
-            self.inline.as_deref().map(|s| s.trim().to_ascii_lowercase()).as_deref(),
+            self.inline
+                .as_deref()
+                .map(|s| s.trim().to_ascii_lowercase())
+                .as_deref(),
             Some("1") | Some("true") | Some("yes")
         )
     }
@@ -202,10 +205,7 @@ pub async fn download_file(
         headers.insert(header::CONTENT_DISPOSITION, cd);
     }
 
-    if let Some(range_raw) = req_headers
-        .get(header::RANGE)
-        .and_then(|v| v.to_str().ok())
-    {
+    if let Some(range_raw) = req_headers.get(header::RANGE).and_then(|v| v.to_str().ok()) {
         if let Some(range_res) = parse_byte_range(range_raw, size) {
             match range_res {
                 Ok((start, end)) => {
