@@ -122,7 +122,7 @@ pub async fn download_file(
     Path(path): Path<String>,
 ) -> AppResult<(HeaderMap, Body)> {
     let (file, size, filename, mime) = state.storage.open_file(&path).await?;
-    let stream = ReaderStream::new(file);
+    let stream = ReaderStream::with_capacity(file, 256 * 1024);
     let body = Body::from_stream(stream);
 
     let safe_filename = filename.replace(['"', '\r', '\n'], "_");
