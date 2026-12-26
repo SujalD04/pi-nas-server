@@ -6,114 +6,130 @@
   <title>Pi NAS Server</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --bg-elev: #111827;
-      --card: #151f32;
-      --card-hover: #1b2840;
-      --border: #24324a;
-      --text: #f1f5f9;
-      --muted: #8fa3bf;
+      --bg: #080d1a;
+      --bg-elev: #0f172a;
+      --card: #131e33;
+      --card-hover: #1a2844;
+      --border: #253450;
+      --text: #f8fafc;
+      --muted: #93a7c4;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-soft: rgba(56, 189, 248, 0.16);
       --accent-hover: #0ea5e9;
       --ok: #34d399;
-      --ok-soft: rgba(52, 211, 153, 0.14);
+      --ok-soft: rgba(52, 211, 153, 0.15);
       --warn: #fbbf24;
       --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.14);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      --radius: 14px;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+      --radius: 1rem;
     }
     html[data-theme="light"] {
-      --bg: #f1f5f9;
-      --bg-elev: #ffffff;
+      --bg: #edf2f7;
+      --bg-elev: #f8fafc;
       --card: #ffffff;
-      --card-hover: #f8fafc;
-      --border: #dbe3ee;
+      --card-hover: #f1f5f9;
+      --border: #d4deea;
       --text: #0f172a;
-      --muted: #64748b;
+      --muted: #5b6d85;
       --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.1);
+      --accent-soft: rgba(2, 132, 199, 0.11);
       --accent-hover: #0369a1;
       --ok: #059669;
-      --ok-soft: rgba(5, 150, 105, 0.1);
+      --ok-soft: rgba(5, 150, 105, 0.11);
       --warn: #d97706;
       --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.1);
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
     }
 
+    /* Fluid base sizing: crisp on phones, generous & readable from a couch on TVs */
+    html { font-size: clamp(15px, 0.55vw + 11.5px, 21px); }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background:
-        radial-gradient(900px 400px at 10% -10%, var(--accent-soft), transparent 60%),
+        radial-gradient(60rem 26rem at 12% -10%, var(--accent-soft), transparent 62%),
+        radial-gradient(45rem 22rem at 92% 0%, var(--ok-soft), transparent 58%),
         var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 20px 16px 48px;
+      padding: 1.25rem clamp(0.85rem, 2vw, 2rem) 3rem;
     }
 
-    .app { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    :focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
 
-    /* Header */
+    .app {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Top Bar */
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 14px 18px;
+      gap: 0.9rem; padding: 0.95rem 1.25rem;
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius); box-shadow: var(--shadow);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 0.85rem; }
     .brand-icon {
-      width: 40px; height: 40px; border-radius: 11px;
+      width: 2.6rem; height: 2.6rem; border-radius: 0.75rem;
       background: var(--accent-soft); color: var(--accent);
       display: grid; place-items: center; flex-shrink: 0;
     }
-    .brand-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand-title h1 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
+    .brand-title { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .brand-title h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.015em; }
     .brand-sub { font-size: 0.78rem; color: var(--muted); }
     .pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;
-      padding: 2px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 0.32rem;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em;
+      padding: 0.16rem 0.55rem; border-radius: 999px;
       background: var(--ok-soft); color: var(--ok);
     }
     .pill::before {
-      content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+      content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor;
     }
     .pill.offline { background: var(--danger-soft); color: var(--danger); }
     .pill.lock { background: var(--accent-soft); color: var(--accent); }
     .pill.lock::before { display: none; }
 
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
 
     /* Buttons & Inputs */
     button, input, select { font: inherit; color: inherit; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      background: var(--accent); color: #fff; border: 1px solid transparent;
-      border-radius: 9px; padding: 8px 13px; font-size: 0.84rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
+      background: var(--accent); color: #06131f; border: 1px solid transparent;
+      border-radius: 0.65rem; padding: 0.54rem 0.95rem;
+      font-size: 0.86rem; font-weight: 700;
       cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.08s;
-      white-space: nowrap;
+      white-space: nowrap; text-decoration: none;
     }
-    .btn:hover { background: var(--accent-hover); }
+    .btn:hover { background: var(--accent-hover); color: #fff; }
     .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.secondary {
-      background: var(--bg-elev); color: var(--text); border-color: var(--border);
+      background: var(--bg-elev); color: var(--text); border-color: var(--border); font-weight: 600;
     }
-    .btn.secondary:hover { background: var(--card-hover); border-color: var(--accent); }
+    .btn.secondary:hover { background: var(--card-hover); border-color: var(--accent); color: var(--text); }
     .btn.danger {
-      background: var(--danger-soft); color: var(--danger); border-color: transparent;
+      background: var(--danger-soft); color: var(--danger); border-color: transparent; font-weight: 600;
     }
     .btn.danger:hover { background: var(--danger); color: #fff; }
-    .btn.icon-only { padding: 7px 8px; }
-    .btn.sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 7px; }
+    .btn.icon-only { padding: 0.52rem 0.6rem; }
+    .btn.sm { padding: 0.36rem 0.68rem; font-size: 0.78rem; border-radius: 0.5rem; }
 
     .input, .select {
       background: var(--bg-elev); border: 1px solid var(--border);
-      border-radius: 9px; padding: 7px 11px; font-size: 0.84rem;
+      border-radius: 0.6rem; padding: 0.48rem 0.78rem; font-size: 0.86rem;
       outline: none; transition: border-color 0.15s;
     }
     .input:focus, .select:focus { border-color: var(--accent); }
@@ -121,20 +137,25 @@
     /* Cards */
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px 18px;
+      border-radius: var(--radius); padding: 1.05rem 1.25rem;
       box-shadow: var(--shadow);
     }
 
-    /* Storage card */
-    .storage-grid {
-      display: grid; grid-template-columns: 1fr auto; gap: 12px 20px; align-items: center;
+    /* Overview Strip */
+    .overview {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1rem;
     }
-    .storage-label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.92rem; }
-    .storage-label svg { color: var(--accent); }
-    .storage-numbers { font-size: 0.83rem; color: var(--muted); text-align: right; }
+    .storage-grid {
+      display: grid; grid-template-columns: 1fr auto; gap: 0.65rem 1rem; align-items: center;
+    }
+    .storage-label { display: flex; align-items: center; gap: 0.55rem; font-weight: 650; font-size: 0.94rem; }
+    .storage-label svg { color: var(--accent); flex-shrink: 0; }
+    .storage-numbers { font-size: 0.84rem; color: var(--muted); text-align: right; }
     .storage-numbers strong { color: var(--text); }
     .meter {
-      grid-column: 1 / -1; height: 9px; border-radius: 999px;
+      grid-column: 1 / -1; height: 0.65rem; border-radius: 999px;
       background: var(--bg); border: 1px solid var(--border); overflow: hidden;
     }
     .meter-fill {
@@ -145,209 +166,240 @@
     .meter-fill.warn { background: var(--warn); }
     .meter-fill.danger { background: var(--danger); }
 
-    /* Upload bar */
-    .upload-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 14px 16px;
-      border: 1.5px dashed var(--border); border-radius: 12px;
-      background: var(--bg-elev); cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+    .kpi-card {
+      display: flex; align-items: center; justify-content: space-around; gap: 0.75rem;
+      text-align: center;
     }
-    .upload-bar:hover, .upload-bar.drag {
-      border-color: var(--accent); background: var(--accent-soft);
-    }
-    .upload-left { display: flex; align-items: center; gap: 12px; }
-    .upload-icon {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: var(--accent-soft); color: var(--accent);
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .upload-left strong { display: block; font-size: 0.92rem; }
-    .upload-left span { font-size: 0.8rem; color: var(--muted); }
+    .kpi strong { display: block; font-size: 1.28rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .kpi span { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
+    /* Inline upload progress (only visible during upload) */
     .upload-progress {
-      margin-top: 12px; padding: 12px 14px; border-radius: 10px;
-      background: var(--bg-elev); border: 1px solid var(--border);
       display: none;
+      background: var(--card); border: 1px solid var(--accent);
+      border-radius: var(--radius); padding: 0.85rem 1.2rem;
+      box-shadow: var(--shadow);
     }
     .upload-progress.active { display: block; }
     .up-row {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; font-size: 0.83rem; margin-bottom: 8px;
+      gap: 0.8rem; font-size: 0.86rem; margin-bottom: 0.5rem;
     }
     .up-meta { color: var(--muted); font-variant-numeric: tabular-nums; }
-    .up-track { height: 7px; border-radius: 999px; background: var(--bg); overflow: hidden; }
-    .up-fill {
-      height: 100%; width: 0%; background: var(--accent);
-      transition: width 0.12s linear;
-    }
+    .up-track { height: 0.52rem; border-radius: 999px; background: var(--bg); overflow: hidden; }
+    .up-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.12s linear; }
 
-    /* Browser toolbar */
+    /* Browser Toolbar */
     .browser-head {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 14px;
+      gap: 0.75rem; margin-bottom: 0.9rem;
     }
     .breadcrumbs {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
-      font-size: 0.88rem; color: var(--muted);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem;
+      font-size: 0.92rem; color: var(--muted);
     }
     .crumb {
       background: none; border: none; color: var(--muted);
-      cursor: pointer; padding: 4px 7px; border-radius: 7px;
+      cursor: pointer; padding: 0.3rem 0.55rem; border-radius: 0.5rem;
       font-weight: 500; transition: background 0.12s, color 0.12s;
     }
     .crumb:hover { background: var(--accent-soft); color: var(--accent); }
-    .crumb.current { color: var(--text); font-weight: 600; }
+    .crumb.current { color: var(--text); font-weight: 700; }
 
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
     .search-wrap { position: relative; display: flex; align-items: center; }
-    .search-wrap svg {
-      position: absolute; left: 10px; color: var(--muted); pointer-events: none;
-    }
-    .search-wrap .input { padding-left: 32px; width: 190px; }
+    .search-wrap svg { position: absolute; left: 0.65rem; color: var(--muted); pointer-events: none; }
+    .search-wrap .input { padding-left: 2rem; width: 12.5rem; }
 
     .segmented {
       display: inline-flex; background: var(--bg-elev);
-      border: 1px solid var(--border); border-radius: 9px; padding: 2px;
+      border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.15rem;
     }
     .segmented button {
       background: none; border: none; color: var(--muted);
-      padding: 5px 8px; border-radius: 6px; cursor: pointer;
+      padding: 0.35rem 0.52rem; border-radius: 0.42rem; cursor: pointer;
       display: grid; place-items: center;
     }
     .segmented button.active { background: var(--accent-soft); color: var(--accent); }
 
-    /* Table view */
+    /* Table View */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     thead th {
-      text-align: left; padding: 9px 10px;
-      color: var(--muted); font-size: 0.74rem; font-weight: 600;
+      text-align: left; padding: 0.65rem 0.7rem;
+      color: var(--muted); font-size: 0.74rem; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.05em;
       border-bottom: 1px solid var(--border);
     }
     tbody tr { transition: background 0.1s; }
     tbody tr:hover { background: var(--card-hover); }
-    tbody td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody td { padding: 0.72rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tbody tr:last-child td { border-bottom: none; }
     .right { text-align: right; }
-    .muted { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+    .muted { color: var(--muted); font-size: 0.84rem; white-space: nowrap; }
 
-    .item-main {
-      display: flex; align-items: center; gap: 10px; min-width: 180px;
-    }
+    .item-main { display: flex; align-items: center; gap: 0.75rem; min-width: 12rem; }
     .file-ico {
-      width: 32px; height: 32px; border-radius: 8px;
+      width: 2.2rem; height: 2.2rem; border-radius: 0.6rem;
       display: grid; place-items: center; flex-shrink: 0;
       background: var(--bg-elev); color: var(--muted);
     }
     .file-ico.dir { background: var(--accent-soft); color: var(--accent); }
-    .file-ico.img { background: rgba(167, 139, 250, 0.14); color: #a78bfa; }
-    .file-ico.vid { background: rgba(251, 146, 60, 0.14); color: #fb923c; }
-    .file-ico.aud { background: rgba(244, 114, 182, 0.14); color: #f472b6; }
+    .file-ico.img { background: rgba(167, 139, 250, 0.16); color: #a78bfa; }
+    .file-ico.vid { background: rgba(251, 146, 60, 0.16); color: #fb923c; }
+    .file-ico.aud { background: rgba(244, 114, 182, 0.16); color: #f472b6; }
     .file-ico.doc { background: var(--ok-soft); color: var(--ok); }
-    .file-ico.arc { background: rgba(251, 191, 36, 0.14); color: var(--warn); }
+    .file-ico.arc { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .file-ico.model { background: rgba(45, 212, 191, 0.16); color: #2dd4bf; }
 
     .item-link {
-      background: none; border: none; padding: 0; cursor: pointer;
-      color: var(--text); text-align: left; font-weight: 500;
+      background: none; border: none; padding: 0.15rem 0; cursor: pointer;
+      color: var(--text); text-align: left; font-weight: 550;
       word-break: break-word; text-decoration: none;
     }
     .item-link:hover { color: var(--accent); }
-    .row-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .row-actions { display: inline-flex; align-items: center; gap: 0.4rem; }
 
-    /* Grid view */
+    /* Grid View */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+      gap: 0.8rem;
     }
     .tile {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 0.65rem;
       background: var(--bg-elev); border: 1px solid var(--border);
-      border-radius: 12px; padding: 13px;
+      border-radius: 0.85rem; padding: 0.85rem;
       transition: border-color 0.15s, background 0.15s;
     }
     .tile:hover { border-color: var(--accent); background: var(--card-hover); }
-    .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .tile-name {
-      font-weight: 600; font-size: 0.86rem; word-break: break-word;
+      font-weight: 600; font-size: 0.88rem; word-break: break-word;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       cursor: pointer;
     }
     .tile-name:hover { color: var(--accent); }
-    .tile-meta { font-size: 0.76rem; color: var(--muted); }
-    .tile-actions { display: flex; gap: 6px; }
+    .tile-meta { font-size: 0.74rem; color: var(--muted); }
+    .tile-actions { display: flex; gap: 0.4rem; }
 
-    .empty {
-      text-align: center; padding: 42px 16px; color: var(--muted);
-    }
-    .empty svg { opacity: 0.45; margin-bottom: 10px; }
-    .empty strong { display: block; color: var(--text); margin-bottom: 4px; }
+    .empty { text-align: center; padding: 3.2rem 1rem; color: var(--muted); }
+    .empty svg { opacity: 0.45; margin-bottom: 0.6rem; }
+    .empty strong { display: block; color: var(--text); margin-bottom: 0.25rem; font-size: 1rem; }
 
-    .folder-foot {
-      margin-top: 10px; display: flex; justify-content: space-between;
-      font-size: 0.78rem; color: var(--muted);
+    .drag-hint {
+      margin-top: 0.75rem; font-size: 0.78rem; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
     }
 
-    /* Full-window drag overlay */
+    /* Full-window Drag Overlay */
     .drag-overlay {
       position: fixed; inset: 0; z-index: 60;
-      background: rgba(11, 17, 32, 0.78); backdrop-filter: blur(4px);
-      display: none; place-items: center; padding: 24px;
+      background: rgba(8, 13, 26, 0.8); backdrop-filter: blur(5px);
+      display: none; place-items: center; padding: 1.5rem;
     }
     .drag-overlay.show { display: grid; }
     .drag-box {
-      border: 2px dashed var(--accent); border-radius: 20px;
-      background: var(--card); padding: 48px 56px; text-align: center;
+      border: 2.5px dashed var(--accent); border-radius: 1.25rem;
+      background: var(--card); padding: 3rem 3.5rem; text-align: center;
       box-shadow: var(--shadow);
     }
-    .drag-box h2 { margin: 12px 0 4px; font-size: 1.2rem; }
+    .drag-box h2 { margin: 0.8rem 0 0.25rem; font-size: 1.3rem; }
     .drag-box p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
-    /* Modal */
+    /* Modal & Multi-File Viewer */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 70;
-      background: rgba(2, 6, 23, 0.68); backdrop-filter: blur(3px);
-      display: none; place-items: center; padding: 16px;
+      background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(4px);
+      display: none; place-items: center; padding: 1rem;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      width: 100%; max-width: 440px;
+      width: 100%; max-width: 28rem; max-height: 92vh;
+      display: flex; flex-direction: column;
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+      border-radius: 1rem; padding: 1.15rem 1.25rem; box-shadow: var(--shadow);
     }
-    .modal.wide { max-width: 860px; }
+    .modal.viewer { max-width: min(94vw, 1320px); width: min(94vw, 1320px); height: 88vh; }
     .modal-head {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 14px;
+      gap: 0.75rem; margin-bottom: 0.85rem; flex-shrink: 0;
     }
-    .modal-head h3 { margin: 0; font-size: 1rem; word-break: break-word; }
-    .modal-body p { margin: 0 0 12px; font-size: 0.88rem; color: var(--muted); }
+    .modal-title-wrap { min-width: 0; }
+    .modal-head h3 { margin: 0; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .modal-sub { font-size: 0.76rem; color: var(--muted); }
+    .modal-head-actions { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
+    .modal-body { flex: 1; overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+    .modal-body p { margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--muted); }
     .modal-body .input { width: 100%; }
-    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .preview-img {
-      max-width: 100%; max-height: 68vh; display: block; margin: 0 auto;
-      border-radius: 10px; border: 1px solid var(--border);
+    .modal-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; flex-shrink: 0;
     }
-    .preview-text {
-      max-height: 64vh; overflow: auto; margin: 0;
-      padding: 14px; border-radius: 10px;
-      background: var(--bg); border: 1px solid var(--border);
+    .modal-foot-right { display: flex; gap: 0.5rem; margin-left: auto; }
+
+    /* Viewer Content Types */
+    .viewer-stage {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 0.75rem;
+      overflow: auto; min-height: 16rem; padding: 0.75rem; position: relative;
+    }
+    .viewer-stage img {
+      max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0.5rem;
+    }
+    .viewer-stage video {
+      max-width: 100%; max-height: 100%; width: 100%; border-radius: 0.5rem; background: #000;
+    }
+    .viewer-stage iframe {
+      width: 100%; height: 100%; min-height: 62vh; border: none; border-radius: 0.5rem; background: #fff;
+    }
+    .viewer-stage pre {
+      width: 100%; height: 100%; margin: 0; overflow: auto;
+      padding: 0.9rem; border-radius: 0.5rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.8rem; white-space: pre-wrap; word-break: break-word;
+      font-size: 0.82rem; white-space: pre-wrap; word-break: break-word;
+      align-self: stretch;
     }
+    .audio-card {
+      text-align: center; padding: 2rem; width: min(100%, 30rem);
+    }
+    .audio-card audio { width: 100%; margin-top: 1.2rem; }
+    .sheet-tabs {
+      display: flex; gap: 0.4rem; flex-wrap: wrap; width: 100%;
+      margin-bottom: 0.65rem;
+    }
+    .data-table-wrap { width: 100%; height: 100%; overflow: auto; align-self: stretch; }
+    .data-table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .data-table th, .data-table td {
+      border: 1px solid var(--border); padding: 0.4rem 0.65rem; text-align: left;
+      white-space: nowrap;
+    }
+    .data-table th { background: var(--card); position: sticky; top: 0; font-weight: 700; }
+    .obj-canvas {
+      width: 100%; height: 100%; min-height: 55vh; display: block;
+      cursor: grab; border-radius: 0.5rem;
+    }
+    .obj-canvas:active { cursor: grabbing; }
+    .obj-hint {
+      position: absolute; bottom: 0.9rem; left: 50%; transform: translateX(-50%);
+      background: rgba(8, 13, 26, 0.78); color: #e2e8f0;
+      padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.74rem;
+      pointer-events: none;
+    }
+    .fallback-card { text-align: center; padding: 2.5rem 1.5rem; max-width: 26rem; }
+    .fallback-card h4 { margin: 0.7rem 0 0.35rem; font-size: 1.05rem; }
+    .fallback-card p { margin: 0 0 1.2rem; font-size: 0.86rem; color: var(--muted); }
 
     /* Toasts */
     .toasts {
-      position: fixed; right: 16px; bottom: 16px; z-index: 80;
-      display: flex; flex-direction: column; gap: 8px; max-width: 340px;
+      position: fixed; right: 1rem; bottom: 1rem; z-index: 80;
+      display: flex; flex-direction: column; gap: 0.5rem; max-width: 22rem;
     }
     .toast {
       background: var(--card); border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
-      border-radius: 10px; padding: 10px 14px;
-      font-size: 0.84rem; box-shadow: var(--shadow);
+      border-radius: 0.65rem; padding: 0.65rem 0.9rem;
+      font-size: 0.85rem; box-shadow: var(--shadow);
       animation: slideIn 0.18s ease;
     }
     .toast.ok { border-left-color: var(--ok); }
@@ -357,21 +409,25 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @media (max-width: 680px) {
-      .hide-sm { display: none; }
+    @media (max-width: 820px) {
+      .overview { grid-template-columns: 1fr; }
       .storage-grid { grid-template-columns: 1fr; }
       .storage-numbers { text-align: left; }
-      .search-wrap .input { width: 150px; }
+    }
+    @media (max-width: 640px) {
+      .hide-sm { display: none; }
+      .search-wrap .input { width: 9.5rem; }
+      .modal.viewer { width: 98vw; max-width: 98vw; height: 92vh; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Top Header -->
+    <!-- Top Bar (single Upload action) -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/>
             <line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/>
           </svg>
@@ -388,54 +444,48 @@
 
       <div class="topbar-actions">
         <button class="btn secondary icon-only" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme"></button>
-        <button class="btn secondary" id="tokenBtn" type="button">Auth Token</button>
+        <button class="btn secondary" id="tokenBtn" type="button">Auth</button>
         <button class="btn secondary" id="mkdirBtn" type="button">+ Folder</button>
-        <button class="btn" id="uploadTopBtn" type="button">Upload</button>
+        <button class="btn" id="uploadBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Upload
+        </button>
+        <input type="file" id="fileInput" multiple hidden />
       </div>
     </header>
 
-    <!-- Storage Overview -->
-    <section class="card">
-      <div class="storage-grid">
+    <!-- Upload Progress (shown only during active transfer) -->
+    <section class="upload-progress" id="uploadProgress">
+      <div class="up-row">
+        <strong id="upTitle">Uploading...</strong>
+        <div style="display:flex;align-items:center;gap:0.7rem;">
+          <span class="up-meta" id="upMeta">0%</span>
+          <button class="btn danger sm" id="cancelUploadBtn" type="button">Cancel</button>
+        </div>
+      </div>
+      <div class="up-track"><div class="up-fill" id="upFill"></div></div>
+    </section>
+
+    <!-- Overview Row -->
+    <section class="overview">
+      <div class="card storage-grid">
         <div class="storage-label">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
             <line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>
           </svg>
-          Seagate One Touch Storage
+          Seagate One Touch
         </div>
         <div class="storage-numbers" id="storageStats">Checking drive...</div>
         <div class="meter"><div class="meter-fill" id="storageBar"></div></div>
       </div>
-    </section>
 
-    <!-- Upload Dropzone -->
-    <section class="card">
-      <div class="upload-bar" id="dropzone">
-        <div class="upload-left">
-          <div class="upload-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
-          </div>
-          <div>
-            <strong>Drop files anywhere or click to upload</strong>
-            <span id="uploadTargetHint">Streams straight into / (Seagate)</span>
-          </div>
-        </div>
-        <span class="btn secondary sm">Browse files</span>
-        <input type="file" id="fileInput" multiple hidden />
-      </div>
-
-      <div class="upload-progress" id="uploadProgress">
-        <div class="up-row">
-          <strong id="upTitle">Uploading...</strong>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span class="up-meta" id="upMeta">0%</span>
-            <button class="btn danger sm" id="cancelUploadBtn" type="button">Cancel</button>
-          </div>
-        </div>
-        <div class="up-track"><div class="up-fill" id="upFill"></div></div>
+      <div class="card kpi-card">
+        <div class="kpi"><strong id="kpiFolders">0</strong><span>Folders</span></div>
+        <div class="kpi"><strong id="kpiFiles">0</strong><span>Files</span></div>
+        <div class="kpi"><strong id="kpiSize">0 B</strong><span>In View</span></div>
       </div>
     </section>
 
@@ -445,35 +495,35 @@
         <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb"></nav>
         <div class="controls">
           <div class="search-wrap">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <input class="input" id="searchInput" type="search" placeholder="Filter folder..." />
+            <input class="input" id="searchInput" type="search" placeholder="Search folder..." />
           </div>
           <select class="select" id="sortSelect" aria-label="Sort files">
             <option value="name-asc">Name (A–Z)</option>
             <option value="name-desc">Name (Z–A)</option>
-            <option value="size-desc">Largest first</option>
-            <option value="size-asc">Smallest first</option>
-            <option value="date-desc">Newest first</option>
-            <option value="date-asc">Oldest first</option>
+            <option value="size-desc">Largest</option>
+            <option value="size-asc">Smallest</option>
+            <option value="date-desc">Newest</option>
+            <option value="date-asc">Oldest</option>
           </select>
           <div class="segmented" role="group" aria-label="View mode">
             <button id="viewListBtn" type="button" title="List view">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
                 <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
               </svg>
             </button>
             <button id="viewGridBtn" type="button" title="Grid view">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
                 <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
               </svg>
             </button>
           </div>
           <button class="btn secondary icon-only" id="refreshBtn" type="button" title="Refresh" aria-label="Refresh">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
             </svg>
           </button>
@@ -481,9 +531,9 @@
       </div>
 
       <div id="browserContent"></div>
-      <div class="folder-foot">
-        <span id="itemCount">0 items</span>
-        <span id="folderSize"></span>
+      <div class="drag-hint">
+        <span>Tip: Click any file to open it in the built-in viewer · Use ← / → keys to flip between files</span>
+        <span>Drag &amp; drop files anywhere on this window to upload</span>
       </div>
     </section>
   </div>
@@ -491,27 +541,31 @@
   <!-- Full-window Drag Overlay -->
   <div class="drag-overlay" id="dragOverlay">
     <div class="drag-box">
-      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
       </svg>
       <h2>Release to upload</h2>
-      <p id="overlayTarget">Files will stream directly to the Seagate drive</p>
+      <p id="overlayTarget">Streams directly to Seagate One Touch</p>
     </div>
   </div>
 
-  <!-- Reusable Modal -->
+  <!-- Reusable Modal / Viewer -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal" id="modalBox">
       <div class="modal-head">
-        <h3 id="modalTitle">Modal</h3>
-        <button class="btn secondary sm icon-only" id="modalCloseBtn" type="button" aria-label="Close">✕</button>
+        <div class="modal-title-wrap">
+          <h3 id="modalTitle">Modal</h3>
+          <div class="modal-sub" id="modalSub"></div>
+        </div>
+        <div class="modal-head-actions" id="modalHeadActions">
+          <button class="btn secondary sm icon-only" id="modalCloseBtn" type="button" aria-label="Close">✕</button>
+        </div>
       </div>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-foot" id="modalFoot"></div>
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div class="toasts" id="toasts"></div>
 
   <script>
@@ -524,6 +578,9 @@
       theme: localStorage.getItem("pi_nas_theme") || "dark",
       token: localStorage.getItem("pi_nas_token") || "",
       activeXhr: null,
+      viewerFiles: [],
+      viewerIndex: -1,
+      viewerCleanup: null,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -537,15 +594,16 @@
 
     const fmtDate = (epoch) => {
       if (!epoch) return "—";
-      const d = new Date(epoch * 1000);
-      return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      return new Date(epoch * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
     };
 
     const authHeaders = () => state.token ? { Authorization: `Bearer ${state.token}` } : {};
     const encodePath = (p) => p.split("/").map(encodeURIComponent).join("/");
-    const downloadUrl = (p) => {
-      const base = `/api/download/${encodePath(p)}`;
-      return state.token ? `${base}?token=${encodeURIComponent(state.token)}` : base;
+    const fileUrl = (p, inline = false) => {
+      const qs = [];
+      if (inline) qs.push("inline=1");
+      if (state.token) qs.push(`token=${encodeURIComponent(state.token)}`);
+      return `/api/download/${encodePath(p)}${qs.length ? "?" + qs.join("&") : ""}`;
     };
 
     const extOf = (name) => {
@@ -553,10 +611,15 @@
       return i === -1 ? "" : name.slice(i + 1).toLowerCase();
     };
 
-    const IMG_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"]);
-    const VID_EXT = new Set(["mp4", "mkv", "mov", "avi", "webm", "m4v"]);
-    const AUD_EXT = new Set(["mp3", "wav", "flac", "ogg", "m4a", "aac"]);
-    const TXT_EXT = new Set(["txt", "md", "json", "toml", "yaml", "yml", "xml", "csv", "log", "rs", "py", "js", "ts", "html", "css", "sh", "env", "ini", "conf"]);
+    const IMG_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif", "ico"]);
+    const VID_EXT = new Set(["mp4", "webm", "mov", "m4v", "ogv"]);
+    const AUD_EXT = new Set(["mp3", "wav", "flac", "ogg", "m4a", "aac", "opus"]);
+    const PDF_EXT = new Set(["pdf"]);
+    const CSV_EXT = new Set(["csv", "tsv"]);
+    const JSON_EXT = new Set(["json"]);
+    const SHEET_EXT = new Set(["xlsx", "xls", "ods"]);
+    const MODEL_EXT = new Set(["obj"]);
+    const TXT_EXT = new Set(["txt", "md", "toml", "yaml", "yml", "xml", "log", "rs", "py", "js", "ts", "html", "css", "sh", "env", "ini", "conf", "c", "cpp", "h", "go", "java", "sql"]);
     const ARC_EXT = new Set(["zip", "tar", "gz", "7z", "rar", "xz", "bz2"]);
 
     function fileKind(item) {
@@ -565,67 +628,428 @@
       if (IMG_EXT.has(ext)) return "img";
       if (VID_EXT.has(ext)) return "vid";
       if (AUD_EXT.has(ext)) return "aud";
+      if (MODEL_EXT.has(ext)) return "model";
       if (ARC_EXT.has(ext)) return "arc";
-      if (TXT_EXT.has(ext) || ext === "pdf") return "doc";
+      if (PDF_EXT.has(ext) || SHEET_EXT.has(ext) || CSV_EXT.has(ext) || JSON_EXT.has(ext) || TXT_EXT.has(ext)) return "doc";
       return "file";
     }
 
     function fileIconSvg(kind) {
-      if (kind === "dir") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>`;
-      if (kind === "img") return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
-      if (kind === "vid") return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="15" height="16" rx="2"/><path d="m22 7-5 5 5 5V7z"/></svg>`;
-      if (kind === "aud") return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
-      if (kind === "arc") return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><rect x="1" y="3" width="22" height="5" rx="1"/><path d="M10 12h4"/></svg>`;
-      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+      if (kind === "dir") return `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>`;
+      if (kind === "img") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
+      if (kind === "vid") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="15" height="16" rx="2"/><path d="m22 7-5 5 5 5V7z"/></svg>`;
+      if (kind === "aud") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+      if (kind === "model") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>`;
+      if (kind === "arc") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><rect x="1" y="3" width="22" height="5" rx="1"/><path d="M10 12h4"/></svg>`;
+      return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
     }
-
-    const canPreview = (item) => !item.is_dir && (IMG_EXT.has(extOf(item.name)) || TXT_EXT.has(extOf(item.name))) && item.size < 15 * 1024 * 1024;
 
     function toast(msg, type = "") {
       const el = document.createElement("div");
       el.className = `toast ${type}`;
       el.textContent = msg;
       $("toasts").appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 200); }, 3200);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 220); }, 3200);
     }
 
-    // Theme
     function applyTheme() {
       document.documentElement.setAttribute("data-theme", state.theme);
       $("themeBtn").innerHTML = state.theme === "dark"
-        ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
-        : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+        ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+        : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
     }
 
     // Modal helper
-    function openModal({ title, bodyEl, buttons = [], wide = false }) {
+    function openModal({ title, sub = "", bodyEl, footLeft = null, buttons = [], viewer = false }) {
+      if (state.viewerCleanup) { state.viewerCleanup(); state.viewerCleanup = null; }
       $("modalTitle").textContent = title;
-      $("modalBox").classList.toggle("wide", wide);
+      $("modalSub").textContent = sub;
+      $("modalBox").classList.toggle("viewer", viewer);
       const body = $("modalBody");
       const foot = $("modalFoot");
       body.innerHTML = "";
       foot.innerHTML = "";
       body.appendChild(bodyEl);
+
+      if (footLeft) foot.appendChild(footLeft);
+      const right = document.createElement("div");
+      right.className = "modal-foot-right";
       for (const b of buttons) {
-        const btn = document.createElement("button");
-        btn.type = "button";
+        const btn = document.createElement(b.href ? "a" : "button");
         btn.className = b.className || "btn secondary";
         btn.textContent = b.label;
-        btn.onclick = () => b.onClick && b.onClick();
-        foot.appendChild(btn);
+        if (b.href) {
+          btn.href = b.href;
+          if (b.target) btn.target = b.target;
+        } else {
+          btn.type = "button";
+          btn.onclick = () => b.onClick && b.onClick();
+        }
+        if (b.disabled) btn.disabled = true;
+        right.appendChild(btn);
       }
+      foot.appendChild(right);
       $("modalBackdrop").classList.add("open");
     }
+
     function closeModal() {
+      if (state.viewerCleanup) { state.viewerCleanup(); state.viewerCleanup = null; }
+      state.viewerIndex = -1;
       $("modalBackdrop").classList.remove("open");
       $("modalBody").innerHTML = "";
       $("modalFoot").innerHTML = "";
     }
     $("modalCloseBtn").onclick = closeModal;
     $("modalBackdrop").onclick = (e) => { if (e.target === $("modalBackdrop")) closeModal(); };
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+    document.addEventListener("keydown", (e) => {
+      if (!$("modalBackdrop").classList.contains("open")) return;
+      if (e.key === "Escape") closeModal();
+      else if (state.viewerIndex >= 0 && e.key === "ArrowLeft") stepViewer(-1);
+      else if (state.viewerIndex >= 0 && e.key === "ArrowRight") stepViewer(1);
+    });
 
-    // API calls
+    // Lazy script loader (for SheetJS .xlsx previews)
+    const loadedScripts = {};
+    function loadScript(url) {
+      if (loadedScripts[url]) return loadedScripts[url];
+      loadedScripts[url] = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = url;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Could not load viewer library (offline?)"));
+        document.head.appendChild(s);
+      });
+      return loadedScripts[url];
+    }
+
+    // Minimal CSV/TSV parser
+    function parseDelimited(text, delim) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '"' && inQuotes && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === delim && !inQuotes) { row.push(cell); cell = ""; }
+        else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && text[i + 1] === "\n") i++;
+          row.push(cell); rows.push(row); row = []; cell = "";
+        } else cell += ch;
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    function buildHtmlTable(rows, maxRows = 500) {
+      const wrap = document.createElement("div");
+      wrap.className = "data-table-wrap";
+      const table = document.createElement("table");
+      table.className = "data-table";
+      const slice = rows.slice(0, maxRows);
+      if (slice.length) {
+        const thead = document.createElement("thead");
+        const htr = document.createElement("tr");
+        slice[0].forEach((c) => {
+          const th = document.createElement("th");
+          th.textContent = c ?? "";
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        for (let r = 1; r < slice.length; r++) {
+          const tr = document.createElement("tr");
+          slice[0].forEach((_, idx) => {
+            const td = document.createElement("td");
+            td.textContent = slice[r][idx] ?? "";
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+      }
+      wrap.appendChild(table);
+      return wrap;
+    }
+
+    // Offline zero-dependency .obj 3D wireframe canvas viewer
+    function mountObjViewer(stage, text) {
+      const verts = [];
+      const edges = new Set();
+      const lines = text.split(/\r?\n/);
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (line.startsWith("v ")) {
+          const p = line.split(/\s+/);
+          if (p.length >= 4) verts.push([parseFloat(p[1]), parseFloat(p[2]), parseFloat(p[3])]);
+        } else if (line.startsWith("f ")) {
+          const p = line.split(/\s+/).slice(1).map((t) => parseInt(t.split("/")[0], 10));
+          const resolved = p.map((idx) => (idx < 0 ? verts.length + idx : idx - 1)).filter((i) => i >= 0 && i < verts.length);
+          for (let i = 0; i < resolved.length; i++) {
+            const a = resolved[i], b = resolved[(i + 1) % resolved.length];
+            const key = a < b ? `${a}:${b}` : `${b}:${a}`;
+            edges.add(key);
+          }
+        }
+      }
+
+      if (!verts.length) {
+        stage.innerHTML = `<div class="fallback-card"><h4>No 3D vertices found</h4><p>This .obj file appears empty or malformed.</p></div>`;
+        return null;
+      }
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      for (const [x, y, z] of verts) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+      }
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2;
+      const span = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 0.0001);
+      const norm = verts.map(([x, y, z]) => [(x - cx) / span, (y - cy) / span, (z - cz) / span]);
+      const edgeList = Array.from(edges).slice(0, 60000).map((k) => k.split(":").map(Number));
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "obj-canvas";
+      const hint = document.createElement("div");
+      hint.className = "obj-hint";
+      hint.textContent = `${verts.length.toLocaleString()} vertices · ${edgeList.length.toLocaleString()} edges · Drag to rotate · Scroll to zoom`;
+      stage.append(canvas, hint);
+
+      let yaw = 0.55, pitch = 0.35, zoom = 1.6, dragging = false, lx = 0, ly = 0;
+
+      function draw() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        const w = rect.width, h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+        const cpt = Math.cos(pitch), spt = Math.sin(pitch);
+        const scale = Math.min(w, h) * 0.42 * zoom;
+
+        const proj = norm.map(([x, y, z]) => {
+          const x1 = x * cyw - z * syw;
+          const z1 = x * syw + z * cyw;
+          const y2 = y * cpt - z1 * spt;
+          const z2 = y * spt + z1 * cpt + 2.8;
+          const f = 1 / Math.max(0.25, z2);
+          return [w / 2 + x1 * f * scale * 2.2, h / 2 - y2 * f * scale * 2.2];
+        });
+
+        const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#38bdf8";
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const [a, b] of edgeList) {
+          ctx.moveTo(proj[a][0], proj[a][1]);
+          ctx.lineTo(proj[b][0], proj[b][1]);
+        }
+        ctx.stroke();
+      }
+
+      canvas.onpointerdown = (e) => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); };
+      canvas.onpointermove = (e) => {
+        if (!dragging) return;
+        yaw += (e.clientX - lx) * 0.008;
+        pitch = Math.max(-1.5, Math.min(1.5, pitch + (e.clientY - ly) * 0.008));
+        lx = e.clientX; ly = e.clientY;
+        draw();
+      };
+      canvas.onpointerup = () => { dragging = false; };
+      canvas.onwheel = (e) => {
+        e.preventDefault();
+        zoom = Math.max(0.4, Math.min(6, zoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+        draw();
+      };
+      const onResize = () => draw();
+      window.addEventListener("resize", onResize);
+      requestAnimationFrame(draw);
+      return () => window.removeEventListener("resize", onResize);
+    }
+
+    // Modular Multi-File Viewer
+    function openViewerFor(item) {
+      const files = getFilteredSorted().filter((e) => !e.is_dir);
+      state.viewerFiles = files;
+      state.viewerIndex = files.findIndex((f) => f.path === item.path);
+      renderViewer();
+    }
+
+    function stepViewer(delta) {
+      if (!state.viewerFiles.length) return;
+      const next = (state.viewerIndex + delta + state.viewerFiles.length) % state.viewerFiles.length;
+      state.viewerIndex = next;
+      renderViewer();
+    }
+
+    async function renderViewer() {
+      const item = state.viewerFiles[state.viewerIndex];
+      if (!item) return;
+
+      const ext = extOf(item.name);
+      const inlineUrl = fileUrl(item.path, true);
+      const dlUrl = fileUrl(item.path, false);
+      const stage = document.createElement("div");
+      stage.className = "viewer-stage";
+      stage.innerHTML = `<p>Loading ${item.name}...</p>`;
+
+      const nav = document.createElement("div");
+      nav.style.display = "flex";
+      nav.style.alignItems = "center";
+      nav.style.gap = "0.45rem";
+      if (state.viewerFiles.length > 1) {
+        const prev = document.createElement("button");
+        prev.className = "btn secondary sm";
+        prev.textContent = "← Prev";
+        prev.onclick = () => stepViewer(-1);
+        const counter = document.createElement("span");
+        counter.className = "muted";
+        counter.textContent = `${state.viewerIndex + 1} / ${state.viewerFiles.length}`;
+        const next = document.createElement("button");
+        next.className = "btn secondary sm";
+        next.textContent = "Next →";
+        next.onclick = () => stepViewer(1);
+        nav.append(prev, counter, next);
+      }
+
+      const buttons = [];
+      if (PDF_EXT.has(ext) || IMG_EXT.has(ext) || VID_EXT.has(ext)) {
+        buttons.push({ label: "Open Tab", href: inlineUrl, target: "_blank", className: "btn secondary sm" });
+      }
+      buttons.push({ label: "Download", href: dlUrl, className: "btn sm" });
+      buttons.push({ label: "Close", onClick: closeModal, className: "btn secondary sm" });
+
+      openModal({
+        title: item.name,
+        sub: `${fmtBytes(item.size)} · ${fmtDate(item.modified_epoch)}${ext ? " · ." + ext.toUpperCase() : ""}`,
+        bodyEl: stage,
+        footLeft: nav,
+        buttons,
+        viewer: true,
+      });
+
+      const currentIdx = state.viewerIndex;
+      const stillActive = () => state.viewerIndex === currentIdx && $("modalBackdrop").classList.contains("open");
+
+      try {
+        if (IMG_EXT.has(ext)) {
+          stage.innerHTML = "";
+          const img = document.createElement("img");
+          img.alt = item.name;
+          img.src = inlineUrl;
+          stage.appendChild(img);
+        } else if (VID_EXT.has(ext)) {
+          stage.innerHTML = "";
+          const v = document.createElement("video");
+          v.controls = true;
+          v.playsInline = true;
+          v.preload = "metadata";
+          v.src = inlineUrl;
+          stage.appendChild(v);
+        } else if (AUD_EXT.has(ext)) {
+          stage.innerHTML = "";
+          const card = document.createElement("div");
+          card.className = "audio-card";
+          card.innerHTML = `<div class="file-ico aud" style="margin:0 auto;width:3.4rem;height:3.4rem;">${fileIconSvg("aud")}</div><h4 style="margin:0.8rem 0 0.2rem;">${item.name}</h4><span class="muted">${fmtBytes(item.size)}</span>`;
+          const a = document.createElement("audio");
+          a.controls = true;
+          a.src = inlineUrl;
+          card.appendChild(a);
+          stage.appendChild(card);
+        } else if (PDF_EXT.has(ext)) {
+          stage.innerHTML = "";
+          const frame = document.createElement("iframe");
+          frame.src = inlineUrl;
+          frame.title = item.name;
+          stage.appendChild(frame);
+        } else if (MODEL_EXT.has(ext) && item.size <= 25 * 1024 * 1024) {
+          const r = await fetch(inlineUrl, { headers: authHeaders() });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const text = await r.text();
+          if (!stillActive()) return;
+          stage.innerHTML = "";
+          state.viewerCleanup = mountObjViewer(stage, text);
+        } else if (SHEET_EXT.has(ext) && item.size <= 25 * 1024 * 1024) {
+          const r = await fetch(inlineUrl, { headers: authHeaders() });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const buf = await r.arrayBuffer();
+          await loadScript("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
+          if (!stillActive()) return;
+          const wb = window.XLSX.read(buf, { type: "array" });
+          stage.innerHTML = "";
+          const tabs = document.createElement("div");
+          tabs.className = "sheet-tabs";
+          const container = document.createElement("div");
+          container.style.width = "100%";
+          container.style.flex = "1";
+          container.style.minHeight = "0";
+          container.style.overflow = "auto";
+          const showSheet = (name) => {
+            const rows = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1 });
+            container.innerHTML = "";
+            container.appendChild(buildHtmlTable(rows, 500));
+          };
+          wb.SheetNames.forEach((n, idx) => {
+            const tb = document.createElement("button");
+            tb.className = `btn sm ${idx === 0 ? "" : "secondary"}`;
+            tb.textContent = n;
+            tb.onclick = () => {
+              tabs.querySelectorAll("button").forEach((b) => b.classList.add("secondary"));
+              tb.classList.remove("secondary");
+              showSheet(n);
+            };
+            tabs.appendChild(tb);
+          });
+          stage.append(tabs, container);
+          if (wb.SheetNames.length) showSheet(wb.SheetNames[0]);
+        } else if (CSV_EXT.has(ext) && item.size <= 15 * 1024 * 1024) {
+          const r = await fetch(inlineUrl, { headers: authHeaders() });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const text = await r.text();
+          if (!stillActive()) return;
+          const rows = parseDelimited(text, ext === "tsv" ? "\t" : ",");
+          stage.innerHTML = "";
+          stage.appendChild(buildHtmlTable(rows, 500));
+        } else if ((JSON_EXT.has(ext) || TXT_EXT.has(ext)) && item.size <= 15 * 1024 * 1024) {
+          const r = await fetch(inlineUrl, { headers: authHeaders() });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          let text = await r.text();
+          if (JSON_EXT.has(ext)) {
+            try { text = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+          }
+          if (!stillActive()) return;
+          stage.innerHTML = "";
+          const pre = document.createElement("pre");
+          pre.textContent = text;
+          stage.appendChild(pre);
+        } else {
+          stage.innerHTML = `
+            <div class="fallback-card">
+              <div class="file-ico ${fileKind(item)}" style="margin:0 auto;width:3.4rem;height:3.4rem;">${fileIconSvg(fileKind(item))}</div>
+              <h4>${item.name}</h4>
+              <p>In-browser preview isn't available for this file type or size (${fmtBytes(item.size)}). Click Download below to save it.</p>
+              <a class="btn" href="${dlUrl}">Download File</a>
+            </div>`;
+        }
+      } catch (e) {
+        if (!stillActive()) return;
+        stage.innerHTML = `
+          <div class="fallback-card">
+            <h4>Preview unavailable</h4>
+            <p>${e.message}</p>
+            <a class="btn" href="${dlUrl}">Download Instead</a>
+          </div>`;
+      }
+    }
+
+    // API Calls
     async function loadHealth() {
       try {
         const r = await fetch("/api/health");
@@ -682,9 +1106,7 @@
         bc.appendChild(b);
       });
 
-      const targetLabel = state.path ? `/${state.path}` : "/ (Seagate)";
-      $("uploadTargetHint").textContent = `Streams straight into ${targetLabel}`;
-      $("overlayTarget").textContent = `Target folder: ${targetLabel}`;
+      $("overlayTarget").textContent = `Target folder: ${state.path ? "/" + state.path : "/ (Seagate)"}`;
     }
 
     function navigate(path) {
@@ -700,7 +1122,7 @@
         const res = await fetch(`/api/files?path=${encodeURIComponent(state.path)}`, { headers: authHeaders() });
         if (res.status === 401) {
           state.entries = [];
-          renderEmpty("Authentication required", "Click \"Auth Token\" at the top to unlock the Seagate drive.");
+          renderEmpty("Authentication required", "Click \"Auth\" at the top to unlock the Seagate drive.");
           return;
         }
         if (!res.ok) {
@@ -721,7 +1143,6 @@
       const items = state.entries.filter((e) => !q || e.name.toLowerCase().includes(q));
       const [field, dir] = state.sort.split("-");
       const mult = dir === "desc" ? -1 : 1;
-
       return items.sort((a, b) => {
         if (a.is_dir !== b.is_dir) return b.is_dir - a.is_dir;
         if (field === "size") return (a.size - b.size) * mult;
@@ -733,14 +1154,15 @@
     function renderEmpty(title, desc) {
       $("browserContent").innerHTML = `
         <div class="empty">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
           </svg>
           <strong>${title}</strong>
           <span>${desc}</span>
         </div>`;
-      $("itemCount").textContent = "0 items";
-      $("folderSize").textContent = "";
+      $("kpiFolders").textContent = "0";
+      $("kpiFiles").textContent = "0";
+      $("kpiSize").textContent = "0 B";
     }
 
     function renderEntries() {
@@ -749,15 +1171,19 @@
       $("viewGridBtn").classList.toggle("active", state.view === "grid");
 
       if (!items.length) {
-        const title = state.search ? "No matching files" : "This folder is empty";
-        const desc = state.search ? "Try clearing your search filter." : "Drop files above or click + Folder to get started.";
-        renderEmpty(title, desc);
+        renderEmpty(
+          state.search ? "No matching items" : "This folder is empty",
+          state.search ? "Try clearing your search filter." : "Click Upload or drag files anywhere onto this window."
+        );
         return;
       }
 
-      const fileBytes = items.reduce((s, i) => s + (i.is_dir ? 0 : i.size), 0);
-      $("itemCount").textContent = `${items.length} item${items.length === 1 ? "" : "s"}`;
-      $("folderSize").textContent = fileBytes ? `Files in view: ${fmtBytes(fileBytes)}` : "";
+      const folderCount = items.filter((i) => i.is_dir).length;
+      const fileCount = items.length - folderCount;
+      const totalBytes = items.reduce((s, i) => s + (i.is_dir ? 0 : i.size), 0);
+      $("kpiFolders").textContent = String(folderCount);
+      $("kpiFiles").textContent = String(fileCount);
+      $("kpiSize").textContent = fmtBytes(totalBytes);
 
       const root = $("browserContent");
       root.innerHTML = "";
@@ -783,31 +1209,20 @@
           const name = document.createElement("div");
           name.className = "tile-name";
           name.textContent = item.name;
-          name.onclick = () => onItemOpen(item);
+          name.onclick = () => (item.is_dir ? navigate(item.path) : openViewerFor(item));
 
           const actions = document.createElement("div");
           actions.className = "tile-actions";
-          if (!item.is_dir) {
-            const dl = document.createElement("a");
-            dl.className = "btn secondary sm";
-            dl.style.flex = "1";
-            dl.style.textDecoration = "none";
-            dl.textContent = "Download";
-            dl.href = downloadUrl(item.path);
-            actions.appendChild(dl);
-          } else {
-            const open = document.createElement("button");
-            open.className = "btn secondary sm";
-            open.style.flex = "1";
-            open.textContent = "Open";
-            open.onclick = () => navigate(item.path);
-            actions.appendChild(open);
-          }
+          const primary = document.createElement("button");
+          primary.className = "btn secondary sm";
+          primary.style.flex = "1";
+          primary.textContent = item.is_dir ? "Open" : "View";
+          primary.onclick = () => (item.is_dir ? navigate(item.path) : openViewerFor(item));
           const del = document.createElement("button");
           del.className = "btn danger sm";
           del.textContent = "Delete";
           del.onclick = () => confirmDelete(item);
-          actions.appendChild(del);
+          actions.append(primary, del);
 
           tile.append(top, name, actions);
           grid.appendChild(tile);
@@ -835,7 +1250,7 @@
         const link = document.createElement("button");
         link.className = "item-link";
         link.textContent = item.name;
-        link.onclick = () => onItemOpen(item);
+        link.onclick = () => (item.is_dir ? navigate(item.path) : openViewerFor(item));
         main.append(ico, link);
         tdName.appendChild(main);
 
@@ -852,18 +1267,10 @@
         const act = document.createElement("div");
         act.className = "row-actions";
         if (!item.is_dir) {
-          if (canPreview(item)) {
-            const pv = document.createElement("button");
-            pv.className = "btn secondary sm";
-            pv.textContent = "Preview";
-            pv.onclick = () => openPreview(item);
-            act.appendChild(pv);
-          }
           const dl = document.createElement("a");
           dl.className = "btn secondary sm";
-          dl.style.textDecoration = "none";
           dl.textContent = "Download";
-          dl.href = downloadUrl(item.path);
+          dl.href = fileUrl(item.path, false);
           act.appendChild(dl);
         }
         const del = document.createElement("button");
@@ -882,48 +1289,6 @@
       root.appendChild(wrap);
     }
 
-    function onItemOpen(item) {
-      if (item.is_dir) navigate(item.path);
-      else if (canPreview(item)) openPreview(item);
-      else window.location.href = downloadUrl(item.path);
-    }
-
-    async function openPreview(item) {
-      const box = document.createElement("div");
-      box.innerHTML = `<p>Loading preview...</p>`;
-      openModal({
-        title: item.name,
-        bodyEl: box,
-        wide: true,
-        buttons: [
-          { label: "Download", className: "btn", onClick: () => { window.location.href = downloadUrl(item.path); } },
-          { label: "Close", onClick: closeModal },
-        ],
-      });
-
-      try {
-        const res = await fetch(`/api/download/${encodePath(item.path)}`, { headers: authHeaders() });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        box.innerHTML = "";
-        if (IMG_EXT.has(extOf(item.name))) {
-          const blob = await res.blob();
-          const img = document.createElement("img");
-          img.className = "preview-img";
-          img.src = URL.createObjectURL(blob);
-          img.onload = () => URL.revokeObjectURL(img.src);
-          box.appendChild(img);
-        } else {
-          const text = await res.text();
-          const pre = document.createElement("pre");
-          pre.className = "preview-text";
-          pre.textContent = text;
-          box.appendChild(pre);
-        }
-      } catch (e) {
-        box.innerHTML = `<p style="color:var(--danger)">Could not load preview: ${e.message}</p>`;
-      }
-    }
-
     function confirmDelete(item) {
       const body = document.createElement("div");
       const p = document.createElement("p");
@@ -931,7 +1296,6 @@
         ? `Delete folder "${item.name}" and everything inside it? This cannot be undone.`
         : `Delete "${item.name}" (${fmtBytes(item.size)}) from the Seagate drive?`;
       body.appendChild(p);
-
       openModal({
         title: "Confirm delete",
         bodyEl: body,
@@ -985,7 +1349,6 @@
         toast(`Created folder ${target}`, "ok");
         refresh();
       };
-
       input.onkeydown = (e) => { if (e.key === "Enter") submit(); };
       openModal({
         title: "New Folder",
@@ -1001,7 +1364,7 @@
     function openTokenModal() {
       const body = document.createElement("div");
       const p = document.createElement("p");
-      p.textContent = "If AUTH_TOKEN is set on your Pi, enter it here. Leave empty for open LAN mode.";
+      p.textContent = "If AUTH_TOKEN is set on your Pi, enter it here. Leave blank for open LAN mode.";
       const input = document.createElement("input");
       input.className = "input";
       input.type = "password";
@@ -1017,7 +1380,6 @@
         refresh();
       };
       input.onkeydown = (e) => { if (e.key === "Enter") save(); };
-
       openModal({
         title: "Auth Token",
         bodyEl: body,
@@ -1035,18 +1397,15 @@
         toast("Wait for the current upload to finish or cancel it.", "err");
         return;
       }
-
       const fd = new FormData();
       let totalBytes = 0;
       for (const f of files) {
         fd.append("file", f, f.name);
         totalBytes += f.size;
       }
-
       const xhr = new XMLHttpRequest();
       state.activeXhr = xhr;
       const startedAt = Date.now();
-
       $("uploadProgress").classList.add("active");
       $("upTitle").textContent = files.length === 1 ? `Uploading ${files[0].name}` : `Uploading ${files.length} files`;
       $("upFill").style.width = "0%";
@@ -1056,18 +1415,12 @@
         if (!ev.lengthComputable) return;
         const pct = Math.round((ev.loaded / ev.total) * 100);
         const secs = Math.max(0.1, (Date.now() - startedAt) / 1000);
-        const speed = ev.loaded / secs;
         $("upFill").style.width = `${pct}%`;
-        $("upMeta").textContent = `${pct}% · ${fmtBytes(ev.loaded)} / ${fmtBytes(ev.total)} · ${fmtBytes(speed)}/s`;
+        $("upMeta").textContent = `${pct}% · ${fmtBytes(ev.loaded)} / ${fmtBytes(ev.total)} · ${fmtBytes(ev.loaded / secs)}/s`;
       };
-
-      const finish = () => {
-        state.activeXhr = null;
-        $("uploadProgress").classList.remove("active");
-      };
-
+      const done = () => { state.activeXhr = null; $("uploadProgress").classList.remove("active"); };
       xhr.onload = () => {
-        finish();
+        done();
         if (xhr.status >= 200 && xhr.status < 300) {
           toast(`Uploaded ${files.length} file${files.length === 1 ? "" : "s"} to Seagate`, "ok");
           refresh();
@@ -1077,21 +1430,15 @@
           toast(`Upload failed: ${msg}`, "err");
         }
       };
-      xhr.onerror = () => { finish(); toast("Upload failed (network error)", "err"); };
-      xhr.onabort = () => { finish(); toast("Upload cancelled"); };
-
+      xhr.onerror = () => { done(); toast("Upload failed (network error)", "err"); };
+      xhr.onabort = () => { done(); toast("Upload cancelled"); };
       xhr.open("POST", `/api/upload?path=${encodeURIComponent(state.path)}`);
       if (state.token) xhr.setRequestHeader("Authorization", `Bearer ${state.token}`);
       xhr.send(fd);
     }
 
-    function refresh() {
-      loadHealth();
-      loadStorage();
-      loadFiles();
-    }
+    function refresh() { loadHealth(); loadStorage(); loadFiles(); }
 
-    // Event wiring
     $("themeBtn").onclick = () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
       localStorage.setItem("pi_nas_theme", state.theme);
@@ -1100,30 +1447,16 @@
     $("tokenBtn").onclick = openTokenModal;
     $("mkdirBtn").onclick = openMkdirModal;
     $("refreshBtn").onclick = refresh;
-    $("uploadTopBtn").onclick = () => $("fileInput").click();
-    $("dropzone").onclick = () => $("fileInput").click();
+    $("uploadBtn").onclick = () => $("fileInput").click();
     $("fileInput").onchange = () => { uploadFiles($("fileInput").files); $("fileInput").value = ""; };
     $("cancelUploadBtn").onclick = () => { if (state.activeXhr) state.activeXhr.abort(); };
 
     $("searchInput").oninput = (e) => { state.search = e.target.value; renderEntries(); };
     $("sortSelect").value = state.sort;
-    $("sortSelect").onchange = (e) => {
-      state.sort = e.target.value;
-      localStorage.setItem("pi_nas_sort", state.sort);
-      renderEntries();
-    };
-    $("viewListBtn").onclick = () => {
-      state.view = "list";
-      localStorage.setItem("pi_nas_view", "list");
-      renderEntries();
-    };
-    $("viewGridBtn").onclick = () => {
-      state.view = "grid";
-      localStorage.setItem("pi_nas_view", "grid");
-      renderEntries();
-    };
+    $("sortSelect").onchange = (e) => { state.sort = e.target.value; localStorage.setItem("pi_nas_sort", state.sort); renderEntries(); };
+    $("viewListBtn").onclick = () => { state.view = "list"; localStorage.setItem("pi_nas_view", "list"); renderEntries(); };
+    $("viewGridBtn").onclick = () => { state.view = "grid"; localStorage.setItem("pi_nas_view", "grid"); renderEntries(); };
 
-    // Global drag-and-drop overlay
     let dragDepth = 0;
     window.addEventListener("dragenter", (e) => {
       if (!e.dataTransfer?.types?.includes("Files")) return;
@@ -1131,7 +1464,7 @@
       dragDepth++;
       $("dragOverlay").classList.add("show");
     });
-    window.addEventListener("dragover", (e) => { e.preventDefault(); });
+    window.addEventListener("dragover", (e) => e.preventDefault());
     window.addEventListener("dragleave", () => {
       dragDepth = Math.max(0, dragDepth - 1);
       if (dragDepth === 0) $("dragOverlay").classList.remove("show");

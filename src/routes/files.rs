@@ -1,18 +1,38 @@
+use std::io::SeekFrom;
+
 use axum::body::Body;
 use axum::extract::{Multipart, Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::Json;
 use serde::{Deserialize, Serialize};
+use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio_util::io::ReaderStream;
 
 use crate::error::{AppError, AppResult};
 use crate::storage::{FileEntry, SavedFile};
 use crate::AppState;
 
+const STREAM_BUFFER_BYTES: usize = 256 * 1024;
+
 #[derive(Deserialize, Default)]
 pub struct PathQuery {
     #[serde(default)]
     pub path: String,
+}
+
+#[derive(Deserialize, Default)]
+pub struct DownloadQuery {
+    #[serde(default)]
+    pub inline: Option<String>,
+}
+
+impl DownloadQuery {
+    fn is_inline(&self) -> bool {
+        matches!(
+            self.inline.as_deref().map(|s| s.trim().to_ascii_lowercase()).as_deref(),
+            Some("1") | Some("true") | Some("yes")
+        )
+    }
 }
 
 #[derive(Serialize)]
@@ -116,29 +136,113 @@ pub async fn upload_raw(
     Ok((StatusCode::CREATED, Json(saved)))
 }
 
-/// GET /api/download/*path (streaming download)
+/// Parses a single HTTP `Range: bytes=...` header against a file of `total` bytes.
+/// Returns `Some(Ok((start, end)))` (inclusive), `Some(Err(()))` if unsatisfiable, or `None`.
+fn parse_byte_range(header_val: &str, total: u64) -> Option<Result<(u64, u64), ()>> {
+    let spec = header_val.trim().strip_prefix("bytes=")?;
+    if spec.contains(',') {
+        return None;
+    }
+    if total == 0 {
+        return Some(Err(()));
+    }
+
+    let (start_str, end_str) = spec.split_once('-')?;
+    let start_str = start_str.trim();
+    let end_str = end_str.trim();
+
+    if start_str.is_empty() {
+        let suffix: u64 = end_str.parse().ok()?;
+        if suffix == 0 {
+            return Some(Err(()));
+        }
+        let start = total.saturating_sub(suffix);
+        return Some(Ok((start, total - 1)));
+    }
+
+    let start: u64 = start_str.parse().ok()?;
+    if start >= total {
+        return Some(Err(()));
+    }
+
+    let end = if end_str.is_empty() {
+        total - 1
+    } else {
+        let parsed: u64 = end_str.parse().ok()?;
+        if parsed < start {
+            return Some(Err(()));
+        }
+        parsed.min(total - 1)
+    };
+
+    Some(Ok((start, end)))
+}
+
+/// GET /api/download/*path (supports `?inline=1` for browser viewers & HTTP `Range` seeking)
 pub async fn download_file(
     State(state): State<AppState>,
     Path(path): Path<String>,
-) -> AppResult<(HeaderMap, Body)> {
-    let (file, size, filename, mime) = state.storage.open_file(&path).await?;
-    let stream = ReaderStream::with_capacity(file, 256 * 1024);
-    let body = Body::from_stream(stream);
-
+    Query(query): Query<DownloadQuery>,
+    req_headers: HeaderMap,
+) -> AppResult<(StatusCode, HeaderMap, Body)> {
+    let (mut file, size, filename, mime) = state.storage.open_file(&path).await?;
     let safe_filename = filename.replace(['"', '\r', '\n'], "_");
-    let mut headers = HeaderMap::new();
+    let disposition = if query.is_inline() {
+        "inline"
+    } else {
+        "attachment"
+    };
 
+    let mut headers = HeaderMap::new();
+    headers.insert(header::ACCEPT_RANGES, HeaderValue::from_static("bytes"));
     if let Ok(ct) = HeaderValue::from_str(&mime) {
         headers.insert(header::CONTENT_TYPE, ct);
     }
-    if let Ok(cl) = HeaderValue::from_str(&size.to_string()) {
-        headers.insert(header::CONTENT_LENGTH, cl);
-    }
-    if let Ok(cd) = HeaderValue::from_str(&format!("attachment; filename=\"{safe_filename}\"")) {
+    if let Ok(cd) = HeaderValue::from_str(&format!("{disposition}; filename=\"{safe_filename}\"")) {
         headers.insert(header::CONTENT_DISPOSITION, cd);
     }
 
-    Ok((headers, body))
+    if let Some(range_raw) = req_headers
+        .get(header::RANGE)
+        .and_then(|v| v.to_str().ok())
+    {
+        if let Some(range_res) = parse_byte_range(range_raw, size) {
+            match range_res {
+                Ok((start, end)) => {
+                    let length = end - start + 1;
+                    file.seek(SeekFrom::Start(start))
+                        .await
+                        .map_err(|e| AppError::from_io(e, "seek file for range"))?;
+
+                    let stream =
+                        ReaderStream::with_capacity(file.take(length), STREAM_BUFFER_BYTES);
+                    let body = Body::from_stream(stream);
+
+                    if let Ok(cr) = HeaderValue::from_str(&format!("bytes {start}-{end}/{size}")) {
+                        headers.insert(header::CONTENT_RANGE, cr);
+                    }
+                    if let Ok(cl) = HeaderValue::from_str(&length.to_string()) {
+                        headers.insert(header::CONTENT_LENGTH, cl);
+                    }
+                    return Ok((StatusCode::PARTIAL_CONTENT, headers, body));
+                }
+                Err(()) => {
+                    if let Ok(cr) = HeaderValue::from_str(&format!("bytes */{size}")) {
+                        headers.insert(header::CONTENT_RANGE, cr);
+                    }
+                    return Ok((StatusCode::RANGE_NOT_SATISFIABLE, headers, Body::empty()));
+                }
+            }
+        }
+    }
+
+    let stream = ReaderStream::with_capacity(file, STREAM_BUFFER_BYTES);
+    let body = Body::from_stream(stream);
+    if let Ok(cl) = HeaderValue::from_str(&size.to_string()) {
+        headers.insert(header::CONTENT_LENGTH, cl);
+    }
+
+    Ok((StatusCode::OK, headers, body))
 }
 
 /// POST /api/mkdir

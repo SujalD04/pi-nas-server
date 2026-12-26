@@ -82,15 +82,26 @@ http://<RASPBERRY_PI_IP>:8080
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/` | Web dashboard (drag-and-drop upload, browse, download, delete, mkdir) |
+| `GET` | `/` | TV-friendly web dashboard (single Upload button, drag-and-drop overlay, built-in multi-file viewer) |
 | `GET` | `/api/health` | Health check (always open for Docker healthcheck) |
 | `GET` | `/api/storage` | Seagate drive total/used/available bytes |
 | `GET` | `/api/files?path=sub` | List files and folders |
 | `POST` | `/api/upload?path=sub` | Multipart streaming upload (`file` form fields) |
 | `PUT` | `/api/files/*path` | Raw streaming upload (ideal for `curl -T`) |
-| `GET` | `/api/download/*path` | Streaming download |
+| `GET` | `/api/download/*path` | Streaming download (supports `?inline=1` for viewers & HTTP `Range` seeking) |
 | `POST` | `/api/mkdir` | Create folder (`{"path":"photos/2026"}`) |
 | `DELETE` | `/api/files/*path` | Delete file or folder |
+
+## Built-In Multi-File Viewer
+
+Clicking any file opens it directly inside the responsive viewer modal with **Prev / Next** buttons and **`←` / `→` keyboard navigation**:
+- **Images & Icons:** `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`, `.bmp`, `.avif`, `.ico`
+- **Video & Audio:** `.mp4`, `.webm`, `.mov`, `.m4v`, `.mp3`, `.wav`, `.flac`, `.ogg`, `.m4a`, `.aac` (with HTTP `Range` seeking)
+- **PDF:** `.pdf` (inline frame + Open Tab button)
+- **Spreadsheets:** `.csv`, `.tsv` (built-in table), `.xlsx`, `.xls`, `.ods` (lazy-loaded SheetJS with sheet tabs)
+- **3D Models:** `.obj` (offline zero-dependency interactive wireframe canvas with drag-to-orbit & scroll-to-zoom)
+- **Text / Data / Code:** `.json` (pretty-printed), `.md`, `.txt`, `.log`, `.yaml`, `.toml`, `.rs`, `.py`, `.js`, `.ts`, `.html`, `.css`, `.sh`, etc.
+- **Fallback:** Metadata card with one-click Download button
 
 ### Example `curl` commands
 ```bash

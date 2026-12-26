@@ -37,6 +37,12 @@ async fn dashboard_html_is_served() {
     assert_eq!(res.status(), StatusCode::OK);
     let html = String::from_utf8(bytes(res).await).unwrap();
     assert!(html.contains("Pi NAS Server"));
+    // Single Upload button (no duplicate Browse files dropzone button)
+    assert!(html.contains("id=\"uploadBtn\""));
+    assert!(!html.contains("Browse files"));
+    // Built-in multi-file viewer wiring
+    assert!(html.contains("inline=1"));
+    assert!(html.contains("mountObjViewer"));
 }
 
 #[tokio::test]

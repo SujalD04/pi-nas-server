@@ -305,3 +305,95 @@ async fn optional_auth_protects_api_but_keeps_health_open() {
         .unwrap();
     assert_eq!(res.status(), StatusCode::OK);
 }
+
+#[tokio::test]
+async fn inline_disposition_and_http_range_seeking_work() {
+    let (app, _tmp) = setup_test_app(None, 10);
+    let data = b"0123456789abcdef";
+
+    let up = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("PUT")
+                .uri("/api/files/media/sample.bin")
+                .body(Body::from(data.as_slice()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(up.status(), StatusCode::CREATED);
+
+    // Default -> attachment + Accept-Ranges: bytes
+    let res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/download/media/sample.bin")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(res.headers().get(header::ACCEPT_RANGES).unwrap(), "bytes");
+    assert!(res
+        .headers()
+        .get(header::CONTENT_DISPOSITION)
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .starts_with("attachment;"));
+
+    // ?inline=1 -> inline disposition
+    let res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/download/media/sample.bin?inline=1")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    assert!(res
+        .headers()
+        .get(header::CONTENT_DISPOSITION)
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .starts_with("inline;"));
+
+    // Range: bytes=2-6 -> 206 Partial Content with "23456"
+    let res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/download/media/sample.bin?inline=1")
+                .header(header::RANGE, "bytes=2-6")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::PARTIAL_CONTENT);
+    assert_eq!(
+        res.headers().get(header::CONTENT_RANGE).unwrap(),
+        "bytes 2-6/16"
+    );
+    assert_eq!(body_bytes(res).await, b"23456");
+
+    // Out-of-bounds range -> 416 Range Not Satisfiable
+    let res = app
+        .oneshot(
+            Request::builder()
+                .uri("/api/download/media/sample.bin")
+                .header(header::RANGE, "bytes=9999-")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::RANGE_NOT_SATISFIABLE);
+}
