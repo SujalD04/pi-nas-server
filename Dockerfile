@@ -6,11 +6,13 @@ WORKDIR /app
 # Copy manifest first to cache dependencies across code edits
 COPY Cargo.toml ./
 RUN mkdir -p src && echo "fn main() {}" > src/main.rs && echo "" > src/lib.rs
-RUN cargo build --release && rm -rf src target/release/pi-nas-server target/release/deps/pi_nas_server*
+RUN cargo build --release && rm -rf src
 
-# Copy real source and build release binary
+# Copy real source and force Cargo to rebuild our crate
 COPY src ./src
-RUN cargo build --release
+RUN rm -rf target/release/pi-nas-server target/release/deps/pi_nas_server* target/release/.fingerprint/pi-nas-server* \
+    && touch src/main.rs src/lib.rs \
+    && cargo build --release
 
 # Minimal runtime image
 FROM debian:bookworm-slim AS runtime
