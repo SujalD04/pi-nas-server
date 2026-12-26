@@ -66,7 +66,9 @@ impl Storage {
     /// Rejects traversal (`..`), absolute/drive prefixes, and null bytes.
     pub fn safe_resolve(&self, rel_path: &str) -> AppResult<PathBuf> {
         if rel_path.contains('\0') {
-            return Err(AppError::BadRequest("Invalid path: contains null byte".into()));
+            return Err(AppError::BadRequest(
+                "Invalid path: contains null byte".into(),
+            ));
         }
 
         let trimmed = rel_path.trim().trim_start_matches(['/', '\\']);
@@ -128,7 +130,9 @@ impl Storage {
             .map_err(|e| AppError::from_io(e, "list directory"))?;
 
         if !meta.is_dir() {
-            return Err(AppError::BadRequest("Target path is not a directory".into()));
+            return Err(AppError::BadRequest(
+                "Target path is not a directory".into(),
+            ));
         }
 
         let mut reader = fs::read_dir(&target)
@@ -264,7 +268,9 @@ impl Storage {
     pub async fn open_file(&self, rel_path: &str) -> AppResult<(File, u64, String, String)> {
         let target = self.safe_resolve(rel_path)?;
         if target == self.root {
-            return Err(AppError::BadRequest("Cannot download root directory".into()));
+            return Err(AppError::BadRequest(
+                "Cannot download root directory".into(),
+            ));
         }
 
         let meta = fs::metadata(&target)
@@ -294,7 +300,9 @@ impl Storage {
     pub async fn mkdir(&self, rel_path: &str) -> AppResult<String> {
         let target = self.safe_resolve(rel_path)?;
         if target == self.root {
-            return Err(AppError::BadRequest("Directory path cannot be empty".into()));
+            return Err(AppError::BadRequest(
+                "Directory path cannot be empty".into(),
+            ));
         }
         fs::create_dir_all(&target)
             .await

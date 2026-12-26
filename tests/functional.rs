@@ -19,7 +19,12 @@ fn setup(auth: Option<&str>, max_mb: u64) -> (axum::Router, TempDir) {
 }
 
 async fn bytes(resp: axum::response::Response) -> Vec<u8> {
-    resp.into_body().collect().await.unwrap().to_bytes().to_vec()
+    resp.into_body()
+        .collect()
+        .await
+        .unwrap()
+        .to_bytes()
+        .to_vec()
 }
 
 #[tokio::test]

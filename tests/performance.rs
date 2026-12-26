@@ -58,8 +58,14 @@ async fn stream_20mb_upload_and_download_throughput() {
     let dl_elapsed = t_dl.elapsed();
     let dl_mbps = (size_mb as f64) / dl_elapsed.as_secs_f64();
 
-    println!("Upload {size_mb} MB: {:.2} MB/s ({:?})", up_mbps, up_elapsed);
-    println!("Download {size_mb} MB: {:.2} MB/s ({:?})", dl_mbps, dl_elapsed);
+    println!(
+        "Upload {size_mb} MB: {:.2} MB/s ({:?})",
+        up_mbps, up_elapsed
+    );
+    println!(
+        "Download {size_mb} MB: {:.2} MB/s ({:?})",
+        dl_mbps, dl_elapsed
+    );
 }
 
 #[tokio::test]
