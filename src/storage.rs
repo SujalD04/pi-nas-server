@@ -360,7 +360,10 @@ impl Storage {
     }
 
     fn invalidate_disk_usage_cache(&self) {
-        let mut cache = self.disk_usage_cache.lock().unwrap_or_else(|p| p.into_inner());
+        let mut cache = self
+            .disk_usage_cache
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
         *cache = None;
     }
 
@@ -368,7 +371,10 @@ impl Storage {
     /// Cached in memory for 5 seconds to avoid waking or polling the USB drive repeatedly.
     pub fn disk_usage(&self) -> AppResult<DiskUsage> {
         {
-            let cache = self.disk_usage_cache.lock().unwrap_or_else(|p| p.into_inner());
+            let cache = self
+                .disk_usage_cache
+                .lock()
+                .unwrap_or_else(|p| p.into_inner());
             if let Some((captured_at, ref usage)) = *cache {
                 if captured_at.elapsed() < DISK_USAGE_CACHE_TTL {
                     return Ok(usage.clone());
@@ -389,7 +395,10 @@ impl Storage {
             used_bytes,
         };
 
-        let mut cache = self.disk_usage_cache.lock().unwrap_or_else(|p| p.into_inner());
+        let mut cache = self
+            .disk_usage_cache
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
         *cache = Some((Instant::now(), usage.clone()));
 
         Ok(usage)
