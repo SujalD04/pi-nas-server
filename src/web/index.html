@@ -570,6 +570,27 @@
       color: var(--ink-muted);
     }
 
+    /* Pagination bar */
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      border-top: 1px solid var(--rule);
+      background: var(--canvas);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
     /* Footer note */
     .shelf-footer {
       display: flex;
@@ -991,6 +1012,22 @@
       </div>
 
       <section class="shelf-surface" id="browserContent" aria-label="Files and folders"></section>
+      <div class="pagination-bar" id="paginationBar" hidden>
+        <div class="pagination-controls">
+          <label for="pageSizeSelect">Per page</label>
+          <select class="field btn-sm" id="pageSizeSelect" aria-label="Items per page">
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="all">All</option>
+          </select>
+        </div>
+        <div class="pagination-controls">
+          <button class="btn btn-quiet btn-sm" id="prevPageBtn" type="button">Previous</button>
+          <span id="pageIndicator">Page 1 of 1</span>
+          <button class="btn btn-quiet btn-sm" id="nextPageBtn" type="button">Next</button>
+        </div>
+      </div>
 
       <footer class="shelf-footer">
         <span id="folderSummary"></span>
@@ -1036,6 +1073,9 @@
       theme: localStorage.getItem("pi_nas_theme") || "dark",
       token: localStorage.getItem("pi_nas_token") || "",
       activeXhr: null,
+      activeAbort: null,
+      page: 1,
+      pageSize: localStorage.getItem("pi_nas_page_size") || "50",
       viewerFiles: [],
       viewerIndex: -1,
       viewerCleanup: null,
@@ -1380,7 +1420,7 @@
       if (PDF_EXT.has(ext) || IMG_EXT.has(ext) || VID_EXT.has(ext)) {
         buttons.push({ label: "Open in tab", href: inlineUrl, target: "_blank", className: "btn btn-quiet btn-sm" });
       }
-      buttons.push({ label: "Download", href: dlUrl, className: "btn btn-sm" });
+      buttons.push({ label: "Download", onClick: () => startDownload(item), className: "btn btn-sm" });
       buttons.push({ label: "Close", onClick: closeModal, className: "btn btn-quiet btn-sm" });
 
       const subParts = [fmtBytes(item.size), fmtDate(item.modified_epoch)];
@@ -1600,6 +1640,7 @@
 
     function navigate(path) {
       state.path = path;
+      state.page = 1;
       state.search = "";
       $("searchInput").value = "";
       refresh();
@@ -1646,6 +1687,7 @@
           <h2>${title}</h2>
           <p>${desc}</p>
         </div>`;
+      $("paginationBar").hidden = true;
       $("folderSummary").textContent = "";
     }
 
@@ -1673,13 +1715,26 @@
       if (totalBytes) summaryParts.push(fmtBytes(totalBytes));
       $("folderSummary").textContent = summaryParts.join(", ");
 
+      const perPage = state.pageSize === "all" ? items.length : Math.max(1, parseInt(state.pageSize, 10) || 50);
+      const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+      if (state.page > totalPages) state.page = totalPages;
+      if (state.page < 1) state.page = 1;
+      const sliceStart = (state.page - 1) * perPage;
+      const visibleItems = items.slice(sliceStart, sliceStart + perPage);
+
+      $("paginationBar").hidden = items.length <= 25 && state.pageSize !== "all";
+      $("pageSizeSelect").value = state.pageSize;
+      $("pageIndicator").textContent = `Page ${state.page} of ${totalPages}`;
+      $("prevPageBtn").disabled = state.page <= 1;
+      $("nextPageBtn").disabled = state.page >= totalPages;
+
       const root = $("browserContent");
       root.innerHTML = "";
 
       if (state.view === "grid") {
         const grid = document.createElement("div");
         grid.className = "file-grid";
-        for (const item of items) {
+        for (const item of visibleItems) {
           const kind = fileKind(item);
           const tile = document.createElement("div");
           tile.className = "grid-tile";
@@ -1728,7 +1783,7 @@
       table.innerHTML = `<thead><tr><th>Name</th><th class="col-right hide-sm">Modified</th><th class="col-right">Size</th><th class="col-right">Actions</th></tr></thead>`;
       const tbody = document.createElement("tbody");
 
-      for (const item of items) {
+      for (const item of visibleItems) {
         const kind = fileKind(item);
         const tr = document.createElement("tr");
 
@@ -1759,10 +1814,11 @@
         const act = document.createElement("div");
         act.className = "row-actions";
         if (!item.is_dir) {
-          const dl = document.createElement("a");
+          const dl = document.createElement("button");
+          dl.type = "button";
           dl.className = "btn btn-quiet btn-sm";
           dl.textContent = "Download";
-          dl.href = fileUrl(item.path, false);
+          dl.onclick = () => startDownload(item);
           act.appendChild(dl);
         }
         const del = document.createElement("button");
@@ -1884,10 +1940,105 @@
       setTimeout(() => input.focus(), 50);
     }
 
+    // Parallel 4-way HTTP Range chunked download for files between 8 MB and 512 MB.
+    // Falls back to direct browser streaming outside that window (avoids excess RAM on TVs/phones).
+    const PARALLEL_DL_MIN = 8 * 1024 * 1024;
+    const PARALLEL_DL_MAX = 512 * 1024 * 1024;
+    const PARALLEL_DL_CHUNK = 4 * 1024 * 1024;
+    const PARALLEL_DL_WORKERS = 4;
+
+    async function startDownload(item) {
+      const directUrl = fileUrl(item.path, false);
+      if (item.size < PARALLEL_DL_MIN || item.size > PARALLEL_DL_MAX) {
+        window.location.href = directUrl;
+        return;
+      }
+      if (state.activeXhr || state.activeAbort) {
+        toast("Finish or cancel the active transfer before starting another.", "err");
+        return;
+      }
+
+      const controller = new AbortController();
+      state.activeAbort = controller;
+      const chunks = [];
+      for (let start = 0; start < item.size; start += PARALLEL_DL_CHUNK) {
+        const end = Math.min(item.size - 1, start + PARALLEL_DL_CHUNK - 1);
+        chunks.push({ index: chunks.length, start, end });
+      }
+
+      const buffers = new Array(chunks.length);
+      let loaded = 0;
+      let nextIdx = 0;
+      const startedAt = Date.now();
+      const baseUrl = `/api/download/${encodePath(item.path)}`;
+
+      $("uploadProgress").classList.add("active");
+      $("upTitle").textContent = `Downloading ${item.name} (4 streams)`;
+      $("upFill").style.width = "0%";
+      $("upMeta").textContent = `0% of ${fmtBytes(item.size)}`;
+
+      const updateUi = () => {
+        const pct = Math.round((loaded / item.size) * 100);
+        const secs = Math.max(0.1, (Date.now() - startedAt) / 1000);
+        $("upFill").style.width = `${pct}%`;
+        $("upMeta").textContent = `${pct}%, ${fmtBytes(loaded)} of ${fmtBytes(item.size)} at ${fmtBytes(loaded / secs)}/s`;
+      };
+
+      const finish = () => {
+        state.activeAbort = null;
+        $("uploadProgress").classList.remove("active");
+      };
+
+      try {
+        const worker = async () => {
+          while (true) {
+            const idx = nextIdx++;
+            if (idx >= chunks.length) return;
+            const c = chunks[idx];
+            const res = await fetch(baseUrl, {
+              headers: { Range: `bytes=${c.start}-${c.end}`, ...authHeaders() },
+              signal: controller.signal,
+            });
+            if (res.status !== 206) throw new Error(`HTTP ${res.status}`);
+            const buf = await res.arrayBuffer();
+            buffers[c.index] = buf;
+            loaded += buf.byteLength;
+            updateUi();
+          }
+        };
+
+        const workers = Array.from(
+          { length: Math.min(PARALLEL_DL_WORKERS, chunks.length) },
+          () => worker()
+        );
+        await Promise.all(workers);
+
+        const blob = new Blob(buffers);
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = objUrl;
+        a.download = item.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+        finish();
+        toast(`Downloaded ${item.name}`, "ok");
+      } catch (e) {
+        finish();
+        if (e.name === "AbortError") {
+          toast("Download cancelled");
+          return;
+        }
+        toast(`Parallel download failed (${e.message}), switching to standard stream.`, "err");
+        window.location.href = directUrl;
+      }
+    }
+
     function uploadFiles(files) {
       if (!files || !files.length) return;
-      if (state.activeXhr) {
-        toast("Finish or cancel the active upload before starting another.", "err");
+      if (state.activeXhr || state.activeAbort) {
+        toast("Finish or cancel the active transfer before starting another.", "err");
         return;
       }
       const fd = new FormData();
@@ -1942,11 +2093,27 @@
     $("refreshBtn").onclick = refresh;
     $("uploadBtn").onclick = () => $("fileInput").click();
     $("fileInput").onchange = () => { uploadFiles($("fileInput").files); $("fileInput").value = ""; };
-    $("cancelUploadBtn").onclick = () => { if (state.activeXhr) state.activeXhr.abort(); };
+    $("cancelUploadBtn").onclick = () => {
+      if (state.activeXhr) state.activeXhr.abort();
+      if (state.activeAbort) state.activeAbort.abort();
+    };
 
-    $("searchInput").oninput = (e) => { state.search = e.target.value; renderEntries(); };
+    $("searchInput").oninput = (e) => { state.search = e.target.value; state.page = 1; renderEntries(); };
     $("sortSelect").value = state.sort;
-    $("sortSelect").onchange = (e) => { state.sort = e.target.value; localStorage.setItem("pi_nas_sort", state.sort); renderEntries(); };
+    $("sortSelect").onchange = (e) => {
+      state.sort = e.target.value;
+      state.page = 1;
+      localStorage.setItem("pi_nas_sort", state.sort);
+      renderEntries();
+    };
+    $("pageSizeSelect").onchange = (e) => {
+      state.pageSize = e.target.value;
+      state.page = 1;
+      localStorage.setItem("pi_nas_page_size", state.pageSize);
+      renderEntries();
+    };
+    $("prevPageBtn").onclick = () => { state.page = Math.max(1, state.page - 1); renderEntries(); };
+    $("nextPageBtn").onclick = () => { state.page += 1; renderEntries(); };
     $("viewListBtn").onclick = () => { state.view = "list"; localStorage.setItem("pi_nas_view", "list"); renderEntries(); };
     $("viewGridBtn").onclick = () => { state.view = "grid"; localStorage.setItem("pi_nas_view", "grid"); renderEntries(); };
 

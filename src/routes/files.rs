@@ -12,7 +12,10 @@ use crate::error::{AppError, AppResult};
 use crate::storage::{FileEntry, SavedFile};
 use crate::AppState;
 
-const STREAM_BUFFER_BYTES: usize = 256 * 1024;
+// Axum/Hyper encapsulates the raw TCP socket fd, so direct fd-to-fd sendfile(2)
+// is not exposed inside a handler; instead we pair Linux posix_fadvise(SEQUENTIAL)
+// in storage.rs with a 512 KB aligned ReaderStream for high-throughput streaming.
+const STREAM_BUFFER_BYTES: usize = 512 * 1024;
 
 #[derive(Deserialize, Default)]
 pub struct PathQuery {

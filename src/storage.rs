@@ -1,21 +1,38 @@
 use std::path::{Component, Path, PathBuf};
-use std::time::UNIX_EPOCH;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant, UNIX_EPOCH};
 
 use futures_util::{Stream, StreamExt};
 use serde::Serialize;
 use tokio::fs::{self, File};
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncWriteExt, BufWriter};
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
 
 const TEMP_PREFIX: &str = ".pi-nas-part-";
+const WRITE_BUFFER_BYTES: usize = 512 * 1024;
+const DISK_USAGE_CACHE_TTL: Duration = Duration::from_secs(5);
+
+#[cfg(target_os = "linux")]
+fn hint_sequential_read(file: &File) {
+    use std::os::unix::io::AsRawFd;
+    // Instruct the Linux kernel VFS to double sequential readahead from the USB drive
+    // into page cache. Falls back transparently on non-Linux targets.
+    unsafe {
+        libc::posix_fadvise(file.as_raw_fd(), 0, 0, libc::POSIX_FADV_SEQUENTIAL);
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn hint_sequential_read(_file: &File) {}
 
 /// Safe, sandboxed filesystem layer rooted at the mounted USB storage directory.
 #[derive(Debug, Clone)]
 pub struct Storage {
     root: PathBuf,
     max_upload_bytes: u64,
+    disk_usage_cache: Arc<Mutex<Option<(Instant, DiskUsage)>>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -51,6 +68,7 @@ impl Storage {
         Ok(Self {
             root: canonical,
             max_upload_bytes,
+            disk_usage_cache: Arc::new(Mutex::new(None)),
         })
     }
 
@@ -205,9 +223,10 @@ impl Storage {
         let temp_name = format!("{TEMP_PREFIX}{}", Uuid::new_v4());
         let temp_path = parent.join(temp_name);
 
-        let mut file = File::create(&temp_path)
+        let raw_file = File::create(&temp_path)
             .await
             .map_err(|e| AppError::from_io(e, "create temporary upload file"))?;
+        let mut writer = BufWriter::with_capacity(WRITE_BUFFER_BYTES, raw_file);
 
         let mut written: u64 = 0;
         let write_result: AppResult<()> = async {
@@ -222,11 +241,13 @@ impl Storage {
                         self.max_upload_bytes / (1024 * 1024)
                     )));
                 }
-                file.write_all(bytes)
+                writer
+                    .write_all(bytes)
                     .await
                     .map_err(|e| AppError::from_io(e, "write upload chunk"))?;
             }
-            file.flush()
+            writer
+                .flush()
                 .await
                 .map_err(|e| AppError::from_io(e, "flush upload file"))?;
             Ok(())
@@ -234,12 +255,12 @@ impl Storage {
         .await;
 
         if let Err(err) = write_result {
-            drop(file);
+            drop(writer);
             let _ = fs::remove_file(&temp_path).await;
             return Err(err);
         }
 
-        drop(file);
+        drop(writer);
 
         // On Windows `rename` fails if the destination exists, so remove it first when overwriting.
         if target.exists() && target.is_file() {
@@ -250,6 +271,8 @@ impl Storage {
             let _ = fs::remove_file(&temp_path).await;
             return Err(AppError::from_io(e, "finalize uploaded file"));
         }
+
+        self.invalidate_disk_usage_cache();
 
         let name = target
             .file_name()
@@ -283,6 +306,7 @@ impl Storage {
         let file = File::open(&target)
             .await
             .map_err(|e| AppError::from_io(e, "open file"))?;
+        hint_sequential_read(&file);
 
         let filename = target
             .file_name()
@@ -331,22 +355,43 @@ impl Storage {
                 .map_err(|e| AppError::from_io(e, "remove file"))?;
         }
 
+        self.invalidate_disk_usage_cache();
         Ok(())
     }
 
+    fn invalidate_disk_usage_cache(&self) {
+        let mut cache = self.disk_usage_cache.lock().unwrap_or_else(|p| p.into_inner());
+        *cache = None;
+    }
+
     /// Queries total, available, and used disk space on the underlying Seagate mount.
+    /// Cached in memory for 5 seconds to avoid waking or polling the USB drive repeatedly.
     pub fn disk_usage(&self) -> AppResult<DiskUsage> {
+        {
+            let cache = self.disk_usage_cache.lock().unwrap_or_else(|p| p.into_inner());
+            if let Some((captured_at, ref usage)) = *cache {
+                if captured_at.elapsed() < DISK_USAGE_CACHE_TTL {
+                    return Ok(usage.clone());
+                }
+            }
+        }
+
         let total_bytes = fs2::total_space(&self.root)
             .map_err(|e| AppError::from_io(e, "query total disk space"))?;
         let available_bytes = fs2::available_space(&self.root)
             .map_err(|e| AppError::from_io(e, "query available disk space"))?;
         let used_bytes = total_bytes.saturating_sub(available_bytes);
 
-        Ok(DiskUsage {
+        let usage = DiskUsage {
             root: self.root.display().to_string(),
             total_bytes,
             available_bytes,
             used_bytes,
-        })
+        };
+
+        let mut cache = self.disk_usage_cache.lock().unwrap_or_else(|p| p.into_inner());
+        *cache = Some((Instant::now(), usage.clone()));
+
+        Ok(usage)
     }
 }

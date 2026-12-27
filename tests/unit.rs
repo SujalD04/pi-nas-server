@@ -55,3 +55,15 @@ async fn hidden_temp_part_files_are_excluded_from_listing() {
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].name, "real.txt");
 }
+
+#[test]
+fn disk_usage_cache_returns_consistent_stats_within_ttl() {
+    let tmp = TempDir::new().unwrap();
+    let storage = Storage::new(tmp.path(), 1024 * 1024).unwrap();
+
+    let first = storage.disk_usage().unwrap();
+    let second = storage.disk_usage().unwrap();
+    assert!(first.total_bytes > 0);
+    assert_eq!(first.total_bytes, second.total_bytes);
+    assert_eq!(first.root, second.root);
+}

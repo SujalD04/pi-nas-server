@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::http::{header, Request, StatusCode};
 use http_body_util::BodyExt;
 use pi_nas_server::{config::Config, routes::build_router, AppState};
 use tempfile::TempDir;
@@ -95,6 +95,113 @@ async fn concurrent_health_requests() {
     }
     println!(
         "50 concurrent /api/health completed in {:?}",
+        start.elapsed()
+    );
+}
+
+#[tokio::test]
+async fn parallel_4way_range_download_vs_single_stream() {
+    let (app, _tmp) = setup(100);
+    let size_mb: usize = 20;
+    let total = size_mb * 1024 * 1024;
+    let payload = vec![7u8; total];
+
+    let up = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("PUT")
+                .uri("/api/files/parallel.bin")
+                .body(Body::from(payload))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(up.status(), StatusCode::CREATED);
+
+    let t_single = Instant::now();
+    let single = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/download/parallel.bin")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(single.status(), StatusCode::OK);
+    let single_bytes = single.into_body().collect().await.unwrap().to_bytes();
+    assert_eq!(single_bytes.len(), total);
+    let single_elapsed = t_single.elapsed();
+
+    let t_par = Instant::now();
+    let parts: usize = 4;
+    let chunk = total / parts;
+    let mut handles = Vec::new();
+    for i in 0..parts {
+        let start = i * chunk;
+        let end = if i + 1 == parts {
+            total - 1
+        } else {
+            (i + 1) * chunk - 1
+        };
+        let app = app.clone();
+        handles.push(tokio::spawn(async move {
+            let r = app
+                .oneshot(
+                    Request::builder()
+                        .uri("/api/download/parallel.bin")
+                        .header(header::RANGE, format!("bytes={start}-{end}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(r.status(), StatusCode::PARTIAL_CONTENT);
+            r.into_body().collect().await.unwrap().to_bytes().len()
+        }));
+    }
+    let mut received = 0usize;
+    for h in handles {
+        received += h.await.unwrap();
+    }
+    assert_eq!(received, total);
+    let par_elapsed = t_par.elapsed();
+
+    println!(
+        "Single stream {size_mb} MB: {:.2} MB/s ({:?})",
+        size_mb as f64 / single_elapsed.as_secs_f64(),
+        single_elapsed
+    );
+    println!(
+        "4-way Range   {size_mb} MB: {:.2} MB/s ({:?})",
+        size_mb as f64 / par_elapsed.as_secs_f64(),
+        par_elapsed
+    );
+}
+
+#[tokio::test]
+async fn cached_storage_stats_latency() {
+    let (app, _tmp) = setup(10);
+    let start = Instant::now();
+
+    for _ in 0..50 {
+        let r = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/storage")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(r.status(), StatusCode::OK);
+    }
+
+    println!(
+        "50 sequential /api/storage (5s TTL cache) completed in {:?}",
         start.elapsed()
     );
 }
