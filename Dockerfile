@@ -3,6 +3,9 @@ FROM rust:slim-bookworm AS builder
 
 WORKDIR /app
 
+# Cap concurrent rustc jobs to keep memory and heat modest if built on a Pi
+ENV CARGO_BUILD_JOBS=2
+
 # Copy manifest first to cache dependencies across code edits
 COPY Cargo.toml ./
 RUN mkdir -p src && echo "fn main() {}" > src/main.rs && echo "" > src/lib.rs

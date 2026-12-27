@@ -1,5 +1,6 @@
 services:
   pi-nas-server:
+    image: "${NAS_IMAGE:-ghcr.io/sujald04/pi-nas-server:latest}"
     build:
       context: .
       dockerfile: Dockerfile

@@ -7,18 +7,28 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: read
+
 jobs:
   deploy:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: [self-hosted, linux, ARM64]
     steps:
-      - name: Pull latest code
+      - name: Pull latest repository files
         working-directory: /home/pi/pi-nas-server
         run: git pull --ff-only origin main
 
-      - name: Rebuild and restart container
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull prebuilt ARM64 image and restart container
         working-directory: /home/pi/pi-nas-server
-        run: docker compose up --build -d
+        run: |
+          docker compose pull pi-nas-server
+          docker compose up -d --no-build
+          docker image prune -f
 
       - name: Wait and verify healthcheck
         working-directory: /home/pi/pi-nas-server
