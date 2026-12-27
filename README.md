@@ -142,15 +142,24 @@ Test suites included:
    sudo systemctl enable docker containerd
    ```
    `docker-compose.yml` uses `restart: unless-stopped` and `create_host_path: false` so it auto-starts on boot and refuses to silently fall back to the SD card if the drive is unplugged.
-3. **Local domain name:**
-   - **Zero-config `.local`:**
+3. **Local domain names (all work simultaneously):**
+   `docker-compose.yml` exposes both port `80` and port `8080`, so existing bookmarks and CI healthchecks keep working while clean URLs drop `:8080`:
+   - `http://kkhome.lan` *(via LAN DNS below)*
+   - `http://kkhome.local` and `http://kkhome.local:8080` *(via mDNS / Avahi — zero config)*
+   - `http://<PI_IP>` and `http://<PI_IP>:8080`
+
+   - **mDNS (`.local`):**
      ```bash
      sudo apt install -y avahi-daemon
+     sudo hostnamectl set-hostname kkhome
+     sudo sed -i 's/\bpi\b/kkhome/g' /etc/hosts
      sudo systemctl enable --now avahi-daemon
-     sudo hostnamectl set-hostname pinas
+     sudo systemctl restart avahi-daemon
      ```
-     Access at `http://pinas.local:8080`.
-   - **Custom domain (e.g. `http://nas.lan`):** point `nas.lan` → Pi static IP in your router DNS or Pi-hole / AdGuard Home, and optionally add a Caddy reverse proxy on port `80`.
+   - **Custom `.lan` domain (`http://kkhome.lan`):**
+     - **Router DNS / Pi-hole / AdGuard Home (whole network):** add a Local DNS record `kkhome.lan` → `<PI_IP>` (e.g. `192.168.29.249`).
+     - **Windows PC (instant, no router access):** append `192.168.29.249   kkhome.lan` to `C:\Windows\System32\drivers\etc\hosts` as Administrator.
+     - **On the Pi itself:** add `192.168.29.249 kkhome.lan` to `/etc/hosts` (or run `sudo ./scripts/setup-lan-dns.sh 192.168.29.249 kkhome.lan`).
 
 ---
 
