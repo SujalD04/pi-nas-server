@@ -24,9 +24,9 @@ jobs:
         working-directory: /home/pi/pi-nas-server
         run: |
           for i in $(seq 1 12); do
-            if curl -fsS http://127.0.0.1:8080/api/health; then
+            if curl -fsS http://127.0.0.1:8080/api/health && curl -fsS http://127.0.0.1:80/api/health >/dev/null; then
               echo ""
-              echo "Deployment healthy!"
+              echo "Deployment healthy on ports 80 and 8080!"
               docker compose ps
               exit 0
             fi
