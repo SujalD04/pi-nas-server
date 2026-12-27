@@ -158,3 +158,35 @@ Test suites included:
 
 - `.github/workflows/ci.yml` — runs `cargo fmt -- --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -- --nocapture`, and `docker build` on every push/PR to `main`.
 - `.github/workflows/deploy.yml` — runs on a **self-hosted GitHub Actions runner on your Pi** (outbound connection only — no public IP or port forwarding needed). When CI passes on `main`, it pulls, rebuilds, restarts the container, verifies `/api/health`, and checks `df -h /data`.
+
+---
+
+## Future Enhancements Roadmap
+
+Planned upgrades organized by area:
+
+### Everyday File Management
+- [ ] **Rename & Move** — rename files/folders in place and move items between folders without re-uploading.
+- [ ] **Multi-Select Bulk Actions** — checkboxes for bulk delete, bulk move, and bulk download.
+- [ ] **Trash / Soft Delete** — move deleted items to `.pi-nas-trash/` with configurable retention (e.g. 30 days) and one-click restore.
+- [ ] **Download Folder as ZIP** — stream-compress folders on the fly (using `async_zip`) with zero temporary archive written to disk.
+- [ ] **Global Search** — lightweight in-memory or SQLite filename index across all subfolders instead of filtering only the active folder.
+
+### Media, Viewer & TV Experience
+- [ ] **Image Thumbnails in Grid View** — generate and cache resized WebP/JPEG thumbnails so large photo folders load quickly on phones and TVs.
+- [ ] **Auto-Play Next & Slideshow Mode** — automatically advance to the next video/audio track when playback ends, plus timed photo slideshow and fullscreen mode.
+- [ ] **100% Offline Viewer Libraries** — vendor `xlsx.full.min.js` (and optionally `mammoth.js` for `.docx`) under `src/web/vendor/` so Office previews work without internet access.
+- [ ] **Expanded Format Viewers** — `.docx` (Mammoth.js), `.stl`/`.glb` 3D models (Three.js), `.zip` archive browsing (JSZip), `.sqlite` inspection (sql.js), Markdown rendering (Marked.js), and code syntax highlighting (Highlight.js).
+- [ ] **Clean Local URL (drop `:8080`)** — optional `caddy:alpine` reverse proxy service in `docker-compose.yml` listening on port `80`.
+- [ ] **Native Network Drive (SMB)** — optional Samba sidecar container so Windows (`Z:\`) and macOS Finder can mount the Seagate drive directly alongside the web interface.
+
+### Performance & Reliability
+- [ ] **Resumable Chunked Uploads** — upload multi-GB files in 8–16 MB chunks so interrupted Wi-Fi transfers resume cleanly from the last completed chunk.
+- [ ] **Pi & Drive Health Panel** — expose Seagate SMART health/temperature (`smartctl`), Pi CPU temperature, memory usage, and uptime inside the dashboard.
+- [ ] **Automated Backups** — scheduled `rsync` or `rclone` backup job to a second USB drive or encrypted cloud storage.
+- [ ] **Wired Gigabit & USB 3.0 Guide** — document expected throughput ceilings (Ethernet vs. Wi-Fi, USB 3.0 vs. USB 2.0, sequential vs. small files).
+
+### Security & Remote Access
+- [ ] **User Accounts & Permissions** — separate Admin (read/write/delete) and Guest (read-only) roles.
+- [ ] **Expiring Share Links** — generate short-lived links (`/s/<token>`) for sharing a specific file or folder with optional PIN protection.
+- [ ] **Private Remote Access (Tailscale)** — optional WireGuard mesh VPN setup to reach the NAS securely outside the home network without router port forwarding.

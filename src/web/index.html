@@ -6,57 +6,71 @@
   <title>Pi NAS Server</title>
   <style>
     :root {
-      --bg: #080d1a;
-      --bg-elev: #0f172a;
-      --card: #131e33;
-      --card-hover: #1a2844;
-      --border: #253450;
-      --text: #f8fafc;
-      --muted: #93a7c4;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.16);
-      --accent-hover: #0ea5e9;
-      --ok: #34d399;
-      --ok-soft: rgba(52, 211, 153, 0.15);
-      --warn: #fbbf24;
-      --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.16);
-      --shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
-      --radius: 1rem;
-    }
-    html[data-theme="light"] {
-      --bg: #edf2f7;
-      --bg-elev: #f8fafc;
-      --card: #ffffff;
-      --card-hover: #f1f5f9;
-      --border: #d4deea;
-      --text: #0f172a;
-      --muted: #5b6d85;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.11);
-      --accent-hover: #0369a1;
-      --ok: #059669;
-      --ok-soft: rgba(5, 150, 105, 0.11);
-      --warn: #d97706;
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.11);
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      /* Matte graphite hardware palette — neutral carbon, zero blue-SaaS wash */
+      --canvas: #151719;
+      --shelf: #1b1e22;
+      --shelf-hover: #22262c;
+      --well: #111315;
+      --rule: #2a2e35;
+      --rule-strong: #393f49;
+      --ink: #edf0f2;
+      --ink-muted: #929aa6;
+      --accent: #5b8def;
+      --accent-hover: #4779de;
+      --accent-wash: rgba(91, 141, 239, 0.14);
+      --ok: #3ea875;
+      --ok-wash: rgba(62, 168, 117, 0.14);
+      --warn: #d89b3c;
+      --danger: #d95d5d;
+      --danger-wash: rgba(217, 93, 93, 0.14);
+      --backdrop: rgba(8, 9, 11, 0.8);
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
     }
 
-    /* Fluid base sizing: crisp on phones, generous & readable from a couch on TVs */
-    html { font-size: clamp(15px, 0.55vw + 11.5px, 21px); }
-    * { box-sizing: border-box; }
+    html[data-theme="light"] {
+      --canvas: #f2f3f5;
+      --shelf: #ffffff;
+      --shelf-hover: #f6f7f9;
+      --well: #eceef1;
+      --rule: #d9dde3;
+      --rule-strong: #c2c8d1;
+      --ink: #17191d;
+      --ink-muted: #5f6672;
+      --accent: #2c62d6;
+      --accent-hover: #224fb2;
+      --accent-wash: rgba(44, 98, 214, 0.1);
+      --ok: #1f8254;
+      --ok-wash: rgba(31, 130, 84, 0.1);
+      --warn: #b4781c;
+      --danger: #c03e3e;
+      --danger-wash: rgba(192, 62, 62, 0.1);
+      --backdrop: rgba(23, 25, 29, 0.62);
+    }
+
+    /* Fluid scale: sharp on phones, comfortable on laptops, effortless on living-room TVs */
+    html {
+      font-size: clamp(15px, 0.45vw + 12px, 20px);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background:
-        radial-gradient(60rem 26rem at 12% -10%, var(--accent-soft), transparent 62%),
-        radial-gradient(45rem 22rem at 92% 0%, var(--ok-soft), transparent 58%),
-        var(--bg);
-      color: var(--text);
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
       line-height: 1.45;
-      padding: 1.25rem clamp(0.85rem, 2vw, 2rem) 3rem;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
     }
 
     :focus-visible {
@@ -64,509 +78,953 @@
       outline-offset: 2px;
     }
 
-    .app {
-      max-width: 1520px;
+    .shell {
+      max-width: 1480px;
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
+      padding: clamp(1rem, 2.2vw, 2rem) clamp(1rem, 2.8vw, 2.5rem) 3.5rem;
     }
 
-    /* Top Bar */
-    .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 0.9rem; padding: 0.95rem 1.25rem;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); box-shadow: var(--shadow);
-    }
-    .brand { display: flex; align-items: center; gap: 0.85rem; }
-    .brand-icon {
-      width: 2.6rem; height: 2.6rem; border-radius: 0.75rem;
-      background: var(--accent-soft); color: var(--accent);
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .brand-title { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
-    .brand-title h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.015em; }
-    .brand-sub { font-size: 0.78rem; color: var(--muted); }
-    .pill {
-      display: inline-flex; align-items: center; gap: 0.32rem;
-      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em;
-      padding: 0.16rem 0.55rem; border-radius: 999px;
-      background: var(--ok-soft); color: var(--ok);
-    }
-    .pill::before {
-      content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor;
-    }
-    .pill.offline { background: var(--danger-soft); color: var(--danger); }
-    .pill.lock { background: var(--accent-soft); color: var(--accent); }
-    .pill.lock::before { display: none; }
-
-    .topbar-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
-
-    /* Buttons & Inputs */
-    button, input, select { font: inherit; color: inherit; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
-      background: var(--accent); color: #06131f; border: 1px solid transparent;
-      border-radius: 0.65rem; padding: 0.54rem 0.95rem;
-      font-size: 0.86rem; font-weight: 700;
-      cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.08s;
-      white-space: nowrap; text-decoration: none;
-    }
-    .btn:hover { background: var(--accent-hover); color: #fff; }
-    .btn:active { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn.secondary {
-      background: var(--bg-elev); color: var(--text); border-color: var(--border); font-weight: 600;
-    }
-    .btn.secondary:hover { background: var(--card-hover); border-color: var(--accent); color: var(--text); }
-    .btn.danger {
-      background: var(--danger-soft); color: var(--danger); border-color: transparent; font-weight: 600;
-    }
-    .btn.danger:hover { background: var(--danger); color: #fff; }
-    .btn.icon-only { padding: 0.52rem 0.6rem; }
-    .btn.sm { padding: 0.36rem 0.68rem; font-size: 0.78rem; border-radius: 0.5rem; }
-
-    .input, .select {
-      background: var(--bg-elev); border: 1px solid var(--border);
-      border-radius: 0.6rem; padding: 0.48rem 0.78rem; font-size: 0.86rem;
-      outline: none; transition: border-color 0.15s;
-    }
-    .input:focus, .select:focus { border-color: var(--accent); }
-
-    /* Cards */
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 1.05rem 1.25rem;
-      box-shadow: var(--shadow);
-    }
-
-    /* Overview Strip */
-    .overview {
+    /* ── Masthead (flat architectural band, not a floating card) ─────────── */
+    .masthead {
       display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 1rem;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1.25rem 2rem;
+      align-items: end;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--rule);
     }
-    .storage-grid {
-      display: grid; grid-template-columns: 1fr auto; gap: 0.65rem 1rem; align-items: center;
+
+    .identity h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 1.1vw + 1rem, 2.05rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
     }
-    .storage-label { display: flex; align-items: center; gap: 0.55rem; font-weight: 650; font-size: 0.94rem; }
-    .storage-label svg { color: var(--accent); flex-shrink: 0; }
-    .storage-numbers { font-size: 0.84rem; color: var(--muted); text-align: right; }
-    .storage-numbers strong { color: var(--text); }
-    .meter {
-      grid-column: 1 / -1; height: 0.65rem; border-radius: 999px;
-      background: var(--bg); border: 1px solid var(--border); overflow: hidden;
+
+    .identity-meta {
+      margin: 0.3rem 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
     }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .status-lamp {
+      width: 0.48rem;
+      height: 0.48rem;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .status-lamp.offline {
+      background: var(--danger);
+    }
+
+    .access-note {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .masthead-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    /* Integrated storage gauge directly inside masthead */
+    .drive-bar {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: auto minmax(10rem, 1fr) auto;
+      align-items: center;
+      gap: 0.9rem;
+      padding-top: 0.35rem;
+      font-size: 0.84rem;
+    }
+
+    .drive-name {
+      color: var(--ink);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .meter-track {
+      height: 0.42rem;
+      background: var(--well);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+    }
+
     .meter-fill {
-      height: 100%; width: 0%; border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--ok));
-      transition: width 0.35s ease;
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 260ms ease;
     }
+
     .meter-fill.warn { background: var(--warn); }
     .meter-fill.danger { background: var(--danger); }
 
-    .kpi-card {
-      display: flex; align-items: center; justify-content: space-around; gap: 0.75rem;
-      text-align: center;
-    }
-    .kpi strong { display: block; font-size: 1.28rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-    .kpi span { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-
-    /* Inline upload progress (only visible during upload) */
-    .upload-progress {
-      display: none;
-      background: var(--card); border: 1px solid var(--accent);
-      border-radius: var(--radius); padding: 0.85rem 1.2rem;
-      box-shadow: var(--shadow);
-    }
-    .upload-progress.active { display: block; }
-    .up-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 0.8rem; font-size: 0.86rem; margin-bottom: 0.5rem;
-    }
-    .up-meta { color: var(--muted); font-variant-numeric: tabular-nums; }
-    .up-track { height: 0.52rem; border-radius: 999px; background: var(--bg); overflow: hidden; }
-    .up-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.12s linear; }
-
-    /* Browser Toolbar */
-    .browser-head {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 0.75rem; margin-bottom: 0.9rem;
-    }
-    .breadcrumbs {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem;
-      font-size: 0.92rem; color: var(--muted);
-    }
-    .crumb {
-      background: none; border: none; color: var(--muted);
-      cursor: pointer; padding: 0.3rem 0.55rem; border-radius: 0.5rem;
-      font-weight: 500; transition: background 0.12s, color 0.12s;
-    }
-    .crumb:hover { background: var(--accent-soft); color: var(--accent); }
-    .crumb.current { color: var(--text); font-weight: 700; }
-
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-    .search-wrap { position: relative; display: flex; align-items: center; }
-    .search-wrap svg { position: absolute; left: 0.65rem; color: var(--muted); pointer-events: none; }
-    .search-wrap .input { padding-left: 2rem; width: 12.5rem; }
-
-    .segmented {
-      display: inline-flex; background: var(--bg-elev);
-      border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.15rem;
-    }
-    .segmented button {
-      background: none; border: none; color: var(--muted);
-      padding: 0.35rem 0.52rem; border-radius: 0.42rem; cursor: pointer;
-      display: grid; place-items: center;
-    }
-    .segmented button.active { background: var(--accent-soft); color: var(--accent); }
-
-    /* Table View */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    thead th {
-      text-align: left; padding: 0.65rem 0.7rem;
-      color: var(--muted); font-size: 0.74rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.05em;
-      border-bottom: 1px solid var(--border);
-    }
-    tbody tr { transition: background 0.1s; }
-    tbody tr:hover { background: var(--card-hover); }
-    tbody td { padding: 0.72rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tbody tr:last-child td { border-bottom: none; }
-    .right { text-align: right; }
-    .muted { color: var(--muted); font-size: 0.84rem; white-space: nowrap; }
-
-    .item-main { display: flex; align-items: center; gap: 0.75rem; min-width: 12rem; }
-    .file-ico {
-      width: 2.2rem; height: 2.2rem; border-radius: 0.6rem;
-      display: grid; place-items: center; flex-shrink: 0;
-      background: var(--bg-elev); color: var(--muted);
-    }
-    .file-ico.dir { background: var(--accent-soft); color: var(--accent); }
-    .file-ico.img { background: rgba(167, 139, 250, 0.16); color: #a78bfa; }
-    .file-ico.vid { background: rgba(251, 146, 60, 0.16); color: #fb923c; }
-    .file-ico.aud { background: rgba(244, 114, 182, 0.16); color: #f472b6; }
-    .file-ico.doc { background: var(--ok-soft); color: var(--ok); }
-    .file-ico.arc { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
-    .file-ico.model { background: rgba(45, 212, 191, 0.16); color: #2dd4bf; }
-
-    .item-link {
-      background: none; border: none; padding: 0.15rem 0; cursor: pointer;
-      color: var(--text); text-align: left; font-weight: 550;
-      word-break: break-word; text-decoration: none;
-    }
-    .item-link:hover { color: var(--accent); }
-    .row-actions { display: inline-flex; align-items: center; gap: 0.4rem; }
-
-    /* Grid View */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
-      gap: 0.8rem;
-    }
-    .tile {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 0.65rem;
-      background: var(--bg-elev); border: 1px solid var(--border);
-      border-radius: 0.85rem; padding: 0.85rem;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .tile:hover { border-color: var(--accent); background: var(--card-hover); }
-    .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .tile-name {
-      font-weight: 600; font-size: 0.88rem; word-break: break-word;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-      cursor: pointer;
-    }
-    .tile-name:hover { color: var(--accent); }
-    .tile-meta { font-size: 0.74rem; color: var(--muted); }
-    .tile-actions { display: flex; gap: 0.4rem; }
-
-    .empty { text-align: center; padding: 3.2rem 1rem; color: var(--muted); }
-    .empty svg { opacity: 0.45; margin-bottom: 0.6rem; }
-    .empty strong { display: block; color: var(--text); margin-bottom: 0.25rem; font-size: 1rem; }
-
-    .drag-hint {
-      margin-top: 0.75rem; font-size: 0.78rem; color: var(--muted);
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
-    }
-
-    /* Full-window Drag Overlay */
-    .drag-overlay {
-      position: fixed; inset: 0; z-index: 60;
-      background: rgba(8, 13, 26, 0.8); backdrop-filter: blur(5px);
-      display: none; place-items: center; padding: 1.5rem;
-    }
-    .drag-overlay.show { display: grid; }
-    .drag-box {
-      border: 2.5px dashed var(--accent); border-radius: 1.25rem;
-      background: var(--card); padding: 3rem 3.5rem; text-align: center;
-      box-shadow: var(--shadow);
-    }
-    .drag-box h2 { margin: 0.8rem 0 0.25rem; font-size: 1.3rem; }
-    .drag-box p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-
-    /* Modal & Multi-File Viewer */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 70;
-      background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(4px);
-      display: none; place-items: center; padding: 1rem;
-    }
-    .modal-backdrop.open { display: grid; }
-    .modal {
-      width: 100%; max-width: 28rem; max-height: 92vh;
-      display: flex; flex-direction: column;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 1rem; padding: 1.15rem 1.25rem; box-shadow: var(--shadow);
-    }
-    .modal.viewer { max-width: min(94vw, 1320px); width: min(94vw, 1320px); height: 88vh; }
-    .modal-head {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 0.75rem; margin-bottom: 0.85rem; flex-shrink: 0;
-    }
-    .modal-title-wrap { min-width: 0; }
-    .modal-head h3 { margin: 0; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .modal-sub { font-size: 0.76rem; color: var(--muted); }
-    .modal-head-actions { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
-    .modal-body { flex: 1; overflow: auto; min-height: 0; display: flex; flex-direction: column; }
-    .modal-body p { margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--muted); }
-    .modal-body .input { width: 100%; }
-    .modal-foot {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; flex-shrink: 0;
-    }
-    .modal-foot-right { display: flex; gap: 0.5rem; margin-left: auto; }
-
-    /* Viewer Content Types */
-    .viewer-stage {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 0.75rem;
-      overflow: auto; min-height: 16rem; padding: 0.75rem; position: relative;
-    }
-    .viewer-stage img {
-      max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0.5rem;
-    }
-    .viewer-stage video {
-      max-width: 100%; max-height: 100%; width: 100%; border-radius: 0.5rem; background: #000;
-    }
-    .viewer-stage iframe {
-      width: 100%; height: 100%; min-height: 62vh; border: none; border-radius: 0.5rem; background: #fff;
-    }
-    .viewer-stage pre {
-      width: 100%; height: 100%; margin: 0; overflow: auto;
-      padding: 0.9rem; border-radius: 0.5rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.82rem; white-space: pre-wrap; word-break: break-word;
-      align-self: stretch;
-    }
-    .audio-card {
-      text-align: center; padding: 2rem; width: min(100%, 30rem);
-    }
-    .audio-card audio { width: 100%; margin-top: 1.2rem; }
-    .sheet-tabs {
-      display: flex; gap: 0.4rem; flex-wrap: wrap; width: 100%;
-      margin-bottom: 0.65rem;
-    }
-    .data-table-wrap { width: 100%; height: 100%; overflow: auto; align-self: stretch; }
-    .data-table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    .data-table th, .data-table td {
-      border: 1px solid var(--border); padding: 0.4rem 0.65rem; text-align: left;
+    .drive-figures {
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .data-table th { background: var(--card); position: sticky; top: 0; font-weight: 700; }
-    .obj-canvas {
-      width: 100%; height: 100%; min-height: 55vh; display: block;
-      cursor: grab; border-radius: 0.5rem;
+
+    .drive-figures strong {
+      color: var(--ink);
+      font-weight: 600;
     }
-    .obj-canvas:active { cursor: grabbing; }
-    .obj-hint {
-      position: absolute; bottom: 0.9rem; left: 50%; transform: translateX(-50%);
-      background: rgba(8, 13, 26, 0.78); color: #e2e8f0;
-      padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.74rem;
+
+    /* ── Buttons & form controls ─────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      padding: 0.5rem 0.92rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-quiet {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--rule-strong);
+      font-weight: 500;
+    }
+
+    .btn-quiet:hover {
+      background: var(--shelf-hover);
+      border-color: var(--ink-muted);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-wash);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-solid:hover {
+      filter: brightness(0.92);
+      background: var(--danger);
+    }
+
+    .btn-icon {
+      padding: 0.5rem;
+    }
+
+    .btn-sm {
+      padding: 0.34rem 0.62rem;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .field {
+      background: var(--well);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 0.46rem 0.78rem;
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+
+    .field:focus { border-color: var(--accent); }
+
+    /* ── Transfer bar (shown only while uploading) ───────────────────────── */
+    .transfer-strip {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--shelf);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .transfer-strip.active { display: block; }
+
+    .transfer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.86rem;
+    }
+
+    .transfer-stats {
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      margin-right: 0.6rem;
+    }
+
+    .transfer-track {
+      height: 0.38rem;
+      background: var(--well);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .transfer-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 100ms linear;
+    }
+
+    /* ── Shelf Toolbar ───────────────────────────────────────────────────── */
+    .shelf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem 1.25rem;
+      padding: 1rem 0;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.15rem;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .crumb {
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      padding: 0.28rem 0.48rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .crumb:hover {
+      background: var(--shelf-hover);
+      color: var(--ink);
+    }
+
+    .crumb.current {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .crumb-sep {
+      color: var(--rule-strong);
+      user-select: none;
+    }
+
+    .toolbar-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 0.65rem;
+      color: var(--ink-muted);
       pointer-events: none;
     }
-    .fallback-card { text-align: center; padding: 2.5rem 1.5rem; max-width: 26rem; }
-    .fallback-card h4 { margin: 0.7rem 0 0.35rem; font-size: 1.05rem; }
-    .fallback-card p { margin: 0 0 1.2rem; font-size: 0.86rem; color: var(--muted); }
 
-    /* Toasts */
-    .toasts {
-      position: fixed; right: 1rem; bottom: 1rem; z-index: 80;
-      display: flex; flex-direction: column; gap: 0.5rem; max-width: 22rem;
+    .search-box .field {
+      padding-left: 2.05rem;
+      width: 13rem;
     }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--well);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 0.14rem;
+    }
+
+    .view-toggle button {
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      padding: 0.34rem 0.52rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .view-toggle button.active {
+      background: var(--shelf);
+      color: var(--ink);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    /* ── Open File Shelf (list & grid) ───────────────────────────────────── */
+    .shelf-surface {
+      background: var(--shelf);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-scroll { overflow-x: auto; }
+
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .file-table thead th {
+      text-align: left;
+      padding: 0.72rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      background: var(--canvas);
+    }
+
+    .file-table tbody td {
+      padding: 0.78rem 1rem;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: middle;
+    }
+
+    .file-table tbody tr:last-child td { border-bottom: none; }
+    .file-table tbody tr:hover { background: var(--shelf-hover); }
+
+    .col-right { text-align: right; }
+    .col-num {
+      text-align: right;
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .entry-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-width: 12rem;
+    }
+
+    .glyph {
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--well);
+      color: var(--ink-muted);
+    }
+
+    .glyph.dir { color: var(--accent); background: var(--accent-wash); }
+    .glyph.img { color: #8c9eff; }
+    .glyph.vid { color: #e29552; }
+    .glyph.aud { color: #d978a8; }
+    .glyph.doc { color: var(--ok); }
+    .glyph.arc { color: var(--warn); }
+    .glyph.model { color: #4db6ac; }
+
+    .entry-name {
+      background: none;
+      border: none;
+      padding: 0.15rem 0;
+      color: var(--ink);
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      word-break: break-word;
+    }
+
+    .entry-name:hover { color: var(--accent); }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Grid view */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+      gap: 1px;
+      background: var(--rule);
+    }
+
+    .grid-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--shelf);
+      transition: background 120ms ease;
+    }
+
+    .grid-tile:hover { background: var(--shelf-hover); }
+
+    .tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tile-size {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tile-title {
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--ink);
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .tile-title:hover { color: var(--accent); }
+
+    .tile-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      max-width: 44ch;
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem;
+      text-align: center;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 0.45rem;
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+
+    .empty-state p {
+      margin: 0 0 1.2rem;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    /* Footer note */
+    .shelf-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1.5rem;
+      padding-top: 0.8rem;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Drag-over overlay ───────────────────────────────────────────────── */
+    .drop-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      place-items: center;
+      padding: 1.5rem;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+    }
+
+    .drop-veil.show { display: grid; }
+
+    .drop-frame {
+      padding: 2.75rem 3.5rem;
+      text-align: center;
+      background: var(--shelf);
+      border: 2px dashed var(--accent);
+      border-radius: var(--radius-lg);
+    }
+
+    .drop-frame h2 { margin: 0 0 0.35rem; font-size: 1.3rem; font-weight: 600; }
+    .drop-frame p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+    /* ── Modal & Theater Viewer ──────────────────────────────────────────── */
+    .modal-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      place-items: center;
+      padding: 1rem;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-veil.open { display: grid; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 27rem;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--shelf);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      animation: modalIn 150ms ease;
+    }
+
+    .modal-panel.viewer {
+      width: min(94vw, 1340px);
+      max-width: min(94vw, 1340px);
+      height: 88vh;
+      background: var(--canvas);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .modal-heading { min-width: 0; }
+    .modal-heading h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-sub {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-body p {
+      margin: 0 0 0.85rem;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      max-width: 56ch;
+    }
+
+    .modal-body .field { width: 100%; }
+
+    .modal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .modal-foot-nav,
+    .modal-foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .modal-foot-actions { margin-left: auto; }
+
+    /* Viewer stage */
+    .stage {
+      flex: 1;
+      min-height: 16rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--well);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow: auto;
+      padding: 0.75rem;
+      position: relative;
+    }
+
+    .stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+    }
+
+    .stage video {
+      width: 100%;
+      max-height: 100%;
+      background: #000000;
+      border-radius: var(--radius-sm);
+    }
+
+    .stage iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 62vh;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+    }
+
+    .stage pre {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 1rem;
+      overflow: auto;
+      align-self: stretch;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .audio-stage {
+      width: min(100%, 30rem);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    .audio-stage h4 {
+      margin: 0.85rem 0 0.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .audio-stage audio {
+      width: 100%;
+      margin-top: 1.25rem;
+    }
+
+    .sheet-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      width: 100%;
+      margin-bottom: 0.65rem;
+    }
+
+    .sheet-scroll {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      align-self: stretch;
+    }
+
+    .data-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      border: 1px solid var(--rule);
+      padding: 0.42rem 0.7rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .data-table th {
+      position: sticky;
+      top: 0;
+      background: var(--shelf);
+      font-weight: 600;
+    }
+
+    .obj-canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 55vh;
+      display: block;
+      cursor: grab;
+    }
+
+    .obj-canvas:active { cursor: grabbing; }
+
+    .obj-caption {
+      position: absolute;
+      bottom: 0.9rem;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(17, 19, 21, 0.82);
+      color: #edf0f2;
+      font-size: 0.74rem;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .fallback-box {
+      max-width: 28rem;
+      padding: 2.25rem 1.5rem;
+      text-align: center;
+    }
+
+    .fallback-box h4 {
+      margin: 0.8rem 0 0.35rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .fallback-box p {
+      margin: 0 auto 1.25rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* ── Toast notifications ─────────────────────────────────────────────── */
+    .toast-stack {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 22rem;
+    }
+
     .toast {
-      background: var(--card); border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 0.65rem; padding: 0.65rem 0.9rem;
-      font-size: 0.85rem; box-shadow: var(--shadow);
-      animation: slideIn 0.18s ease;
+      padding: 0.65rem 0.95rem;
+      background: var(--shelf);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      color: var(--ink);
+      animation: toastIn 160ms ease;
     }
-    .toast.ok { border-left-color: var(--ok); }
-    .toast.err { border-left-color: var(--danger); }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(8px); }
+
+    .toast.ok { border-color: var(--ok); }
+    .toast.err { border-color: var(--danger); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @media (max-width: 820px) {
-      .overview { grid-template-columns: 1fr; }
-      .storage-grid { grid-template-columns: 1fr; }
-      .storage-numbers { text-align: left; }
-    }
-    @media (max-width: 640px) {
+    @media (max-width: 780px) {
+      .masthead { grid-template-columns: 1fr; align-items: start; }
+      .masthead-controls { justify-content: flex-start; }
+      .drive-bar { grid-template-columns: 1fr; gap: 0.45rem; }
       .hide-sm { display: none; }
-      .search-wrap .input { width: 9.5rem; }
-      .modal.viewer { width: 98vw; max-width: 98vw; height: 92vh; }
+      .search-box .field { width: 10rem; }
+      .modal-panel.viewer { width: 98vw; max-width: 98vw; height: 92vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Top Bar (single Upload action) -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/>
-            <line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">
-            <h1>Pi NAS Server</h1>
-            <span class="pill" id="liveBadge">LIVE</span>
-            <span class="pill lock" id="authBadge" style="display:none;">LOCKED</span>
-          </div>
-          <div class="brand-sub" id="hostSub">Seagate One Touch · Local Network</div>
-        </div>
+  <div class="shell">
+    <header class="masthead">
+      <div class="identity">
+        <h1>Pi NAS Server</h1>
+        <p class="identity-meta">
+          <span class="status-line">
+            <span class="status-lamp" id="statusLamp" aria-hidden="true"></span>
+            <span id="statusText">Checking connection</span>
+          </span>
+          <span id="hostLabel">Local network</span>
+          <span class="access-note" id="accessNote" hidden>Protected with token</span>
+        </p>
       </div>
 
-      <div class="topbar-actions">
-        <button class="btn secondary icon-only" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme"></button>
-        <button class="btn secondary" id="tokenBtn" type="button">Auth</button>
-        <button class="btn secondary" id="mkdirBtn" type="button">+ Folder</button>
-        <button class="btn" id="uploadBtn" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          Upload
-        </button>
+      <div class="masthead-controls">
+        <button class="btn btn-quiet btn-icon" id="themeBtn" type="button" title="Switch theme" aria-label="Switch theme"></button>
+        <button class="btn btn-quiet" id="tokenBtn" type="button">Access</button>
+        <button class="btn btn-quiet" id="mkdirBtn" type="button">New folder</button>
+        <button class="btn" id="uploadBtn" type="button">Upload</button>
         <input type="file" id="fileInput" multiple hidden />
+      </div>
+
+      <div class="drive-bar" aria-label="Storage usage">
+        <span class="drive-name">Seagate One Touch</span>
+        <div class="meter-track"><div class="meter-fill" id="storageBar"></div></div>
+        <span class="drive-figures" id="storageStats">Reading drive capacity…</span>
       </div>
     </header>
 
-    <!-- Upload Progress (shown only during active transfer) -->
-    <section class="upload-progress" id="uploadProgress">
-      <div class="up-row">
-        <strong id="upTitle">Uploading...</strong>
-        <div style="display:flex;align-items:center;gap:0.7rem;">
-          <span class="up-meta" id="upMeta">0%</span>
-          <button class="btn danger sm" id="cancelUploadBtn" type="button">Cancel</button>
+    <section class="transfer-strip" id="uploadProgress" aria-live="polite">
+      <div class="transfer-head">
+        <strong id="upTitle">Uploading</strong>
+        <div>
+          <span class="transfer-stats" id="upMeta">0%</span>
+          <button class="btn btn-danger btn-sm" id="cancelUploadBtn" type="button">Cancel</button>
         </div>
       </div>
-      <div class="up-track"><div class="up-fill" id="upFill"></div></div>
+      <div class="transfer-track"><div class="transfer-fill" id="upFill"></div></div>
     </section>
 
-    <!-- Overview Row -->
-    <section class="overview">
-      <div class="card storage-grid">
-        <div class="storage-label">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
-            <line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>
-          </svg>
-          Seagate One Touch
-        </div>
-        <div class="storage-numbers" id="storageStats">Checking drive...</div>
-        <div class="meter"><div class="meter-fill" id="storageBar"></div></div>
-      </div>
+    <main>
+      <div class="shelf-toolbar">
+        <nav class="breadcrumbs" id="breadcrumbs" aria-label="Folder path"></nav>
 
-      <div class="card kpi-card">
-        <div class="kpi"><strong id="kpiFolders">0</strong><span>Folders</span></div>
-        <div class="kpi"><strong id="kpiFiles">0</strong><span>Files</span></div>
-        <div class="kpi"><strong id="kpiSize">0 B</strong><span>In View</span></div>
-      </div>
-    </section>
-
-    <!-- File Browser -->
-    <section class="card">
-      <div class="browser-head">
-        <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb"></nav>
-        <div class="controls">
-          <div class="search-wrap">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="toolbar-tools">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <input class="input" id="searchInput" type="search" placeholder="Search folder..." />
+            <input class="field" id="searchInput" type="search" placeholder="Filter folder" aria-label="Filter current folder" />
           </div>
-          <select class="select" id="sortSelect" aria-label="Sort files">
-            <option value="name-asc">Name (A–Z)</option>
-            <option value="name-desc">Name (Z–A)</option>
-            <option value="size-desc">Largest</option>
-            <option value="size-asc">Smallest</option>
-            <option value="date-desc">Newest</option>
-            <option value="date-asc">Oldest</option>
+
+          <select class="field" id="sortSelect" aria-label="Sort items">
+            <option value="name-asc">Name A to Z</option>
+            <option value="name-desc">Name Z to A</option>
+            <option value="size-desc">Largest first</option>
+            <option value="size-asc">Smallest first</option>
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
           </select>
-          <div class="segmented" role="group" aria-label="View mode">
-            <button id="viewListBtn" type="button" title="List view">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+          <div class="view-toggle" role="group" aria-label="Layout">
+            <button id="viewListBtn" type="button" title="List view" aria-label="List view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
                 <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
               </svg>
             </button>
-            <button id="viewGridBtn" type="button" title="Grid view">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button id="viewGridBtn" type="button" title="Grid view" aria-label="Grid view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
                 <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
               </svg>
             </button>
           </div>
-          <button class="btn secondary icon-only" id="refreshBtn" type="button" title="Refresh" aria-label="Refresh">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+          <button class="btn btn-quiet btn-icon" id="refreshBtn" type="button" title="Refresh folder" aria-label="Refresh folder">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
             </svg>
           </button>
         </div>
       </div>
 
-      <div id="browserContent"></div>
-      <div class="drag-hint">
-        <span>Tip: Click any file to open it in the built-in viewer · Use ← / → keys to flip between files</span>
-        <span>Drag &amp; drop files anywhere on this window to upload</span>
-      </div>
-    </section>
+      <section class="shelf-surface" id="browserContent" aria-label="Files and folders"></section>
+
+      <footer class="shelf-footer">
+        <span id="folderSummary"></span>
+        <span>Drop files anywhere on the window to upload. Press left or right arrow keys inside the viewer to move between files.</span>
+      </footer>
+    </main>
   </div>
 
-  <!-- Full-window Drag Overlay -->
-  <div class="drag-overlay" id="dragOverlay">
-    <div class="drag-box">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-      </svg>
-      <h2>Release to upload</h2>
-      <p id="overlayTarget">Streams directly to Seagate One Touch</p>
+  <div class="drop-veil" id="dragOverlay">
+    <div class="drop-frame">
+      <h2>Drop files to upload</h2>
+      <p id="overlayTarget">Saving to Seagate root</p>
     </div>
   </div>
 
-  <!-- Reusable Modal / Viewer -->
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal" id="modalBox">
+  <div class="modal-veil" id="modalBackdrop">
+    <div class="modal-panel" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-head">
-        <div class="modal-title-wrap">
-          <h3 id="modalTitle">Modal</h3>
+        <div class="modal-heading">
+          <h3 id="modalTitle"></h3>
           <div class="modal-sub" id="modalSub"></div>
         </div>
-        <div class="modal-head-actions" id="modalHeadActions">
-          <button class="btn secondary sm icon-only" id="modalCloseBtn" type="button" aria-label="Close">✕</button>
-        </div>
+        <button class="btn btn-quiet btn-sm btn-icon" id="modalCloseBtn" type="button" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
       </div>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-foot" id="modalFoot"></div>
     </div>
   </div>
 
-  <div class="toasts" id="toasts"></div>
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
 
   <script>
     const state = {
@@ -635,13 +1093,13 @@
     }
 
     function fileIconSvg(kind) {
-      if (kind === "dir") return `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>`;
-      if (kind === "img") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
-      if (kind === "vid") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="15" height="16" rx="2"/><path d="m22 7-5 5 5 5V7z"/></svg>`;
-      if (kind === "aud") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
-      if (kind === "model") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>`;
-      if (kind === "arc") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><rect x="1" y="3" width="22" height="5" rx="1"/><path d="M10 12h4"/></svg>`;
-      return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+      if (kind === "dir") return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
+      if (kind === "img") return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
+      if (kind === "vid") return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="15" height="16" rx="2"/><path d="m22 7-5 5 5 5V7z"/></svg>`;
+      if (kind === "aud") return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+      if (kind === "model") return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>`;
+      if (kind === "arc") return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 8v13H3V8"/><rect x="1" y="3" width="22" height="5" rx="1"/><path d="M10 12h4"/></svg>`;
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
     }
 
     function toast(msg, type = "") {
@@ -649,17 +1107,16 @@
       el.className = `toast ${type}`;
       el.textContent = msg;
       $("toasts").appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 220); }, 3200);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 200); }, 3200);
     }
 
     function applyTheme() {
       document.documentElement.setAttribute("data-theme", state.theme);
       $("themeBtn").innerHTML = state.theme === "dark"
-        ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
-        : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+        ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+        : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
     }
 
-    // Modal helper
     function openModal({ title, sub = "", bodyEl, footLeft = null, buttons = [], viewer = false }) {
       if (state.viewerCleanup) { state.viewerCleanup(); state.viewerCleanup = null; }
       $("modalTitle").textContent = title;
@@ -673,20 +1130,19 @@
 
       if (footLeft) foot.appendChild(footLeft);
       const right = document.createElement("div");
-      right.className = "modal-foot-right";
+      right.className = "modal-foot-actions";
       for (const b of buttons) {
-        const btn = document.createElement(b.href ? "a" : "button");
-        btn.className = b.className || "btn secondary";
-        btn.textContent = b.label;
+        const el = document.createElement(b.href ? "a" : "button");
+        el.className = b.className || "btn btn-quiet";
+        el.textContent = b.label;
         if (b.href) {
-          btn.href = b.href;
-          if (b.target) btn.target = b.target;
+          el.href = b.href;
+          if (b.target) el.target = b.target;
         } else {
-          btn.type = "button";
-          btn.onclick = () => b.onClick && b.onClick();
+          el.type = "button";
+          el.onclick = () => b.onClick && b.onClick();
         }
-        if (b.disabled) btn.disabled = true;
-        right.appendChild(btn);
+        right.appendChild(el);
       }
       foot.appendChild(right);
       $("modalBackdrop").classList.add("open");
@@ -699,6 +1155,7 @@
       $("modalBody").innerHTML = "";
       $("modalFoot").innerHTML = "";
     }
+
     $("modalCloseBtn").onclick = closeModal;
     $("modalBackdrop").onclick = (e) => { if (e.target === $("modalBackdrop")) closeModal(); };
     document.addEventListener("keydown", (e) => {
@@ -708,7 +1165,6 @@
       else if (state.viewerIndex >= 0 && e.key === "ArrowRight") stepViewer(1);
     });
 
-    // Lazy script loader (for SheetJS .xlsx previews)
     const loadedScripts = {};
     function loadScript(url) {
       if (loadedScripts[url]) return loadedScripts[url];
@@ -716,13 +1172,12 @@
         const s = document.createElement("script");
         s.src = url;
         s.onload = resolve;
-        s.onerror = () => reject(new Error("Could not load viewer library (offline?)"));
+        s.onerror = () => reject(new Error("Viewer library could not load without internet access."));
         document.head.appendChild(s);
       });
       return loadedScripts[url];
     }
 
-    // Minimal CSV/TSV parser
     function parseDelimited(text, delim) {
       const rows = [];
       let row = [], cell = "", inQuotes = false;
@@ -742,7 +1197,7 @@
 
     function buildHtmlTable(rows, maxRows = 500) {
       const wrap = document.createElement("div");
-      wrap.className = "data-table-wrap";
+      wrap.className = "sheet-scroll";
       const table = document.createElement("table");
       table.className = "data-table";
       const slice = rows.slice(0, maxRows);
@@ -777,25 +1232,25 @@
     function mountObjViewer(stage, text) {
       const verts = [];
       const edges = new Set();
-      const lines = text.split(/\r?\n/);
-      for (const raw of lines) {
+      for (const raw of text.split(/\r?\n/)) {
         const line = raw.trim();
         if (line.startsWith("v ")) {
           const p = line.split(/\s+/);
           if (p.length >= 4) verts.push([parseFloat(p[1]), parseFloat(p[2]), parseFloat(p[3])]);
         } else if (line.startsWith("f ")) {
-          const p = line.split(/\s+/).slice(1).map((t) => parseInt(t.split("/")[0], 10));
-          const resolved = p.map((idx) => (idx < 0 ? verts.length + idx : idx - 1)).filter((i) => i >= 0 && i < verts.length);
+          const resolved = line.split(/\s+/).slice(1)
+            .map((t) => parseInt(t.split("/")[0], 10))
+            .map((idx) => (idx < 0 ? verts.length + idx : idx - 1))
+            .filter((i) => i >= 0 && i < verts.length);
           for (let i = 0; i < resolved.length; i++) {
             const a = resolved[i], b = resolved[(i + 1) % resolved.length];
-            const key = a < b ? `${a}:${b}` : `${b}:${a}`;
-            edges.add(key);
+            edges.add(a < b ? `${a}:${b}` : `${b}:${a}`);
           }
         }
       }
 
       if (!verts.length) {
-        stage.innerHTML = `<div class="fallback-card"><h4>No 3D vertices found</h4><p>This .obj file appears empty or malformed.</p></div>`;
+        stage.innerHTML = `<div class="fallback-box"><h4>No geometry found</h4><p>This .obj file does not contain any vertices to render.</p></div>`;
         return null;
       }
 
@@ -812,10 +1267,10 @@
 
       const canvas = document.createElement("canvas");
       canvas.className = "obj-canvas";
-      const hint = document.createElement("div");
-      hint.className = "obj-hint";
-      hint.textContent = `${verts.length.toLocaleString()} vertices · ${edgeList.length.toLocaleString()} edges · Drag to rotate · Scroll to zoom`;
-      stage.append(canvas, hint);
+      const caption = document.createElement("div");
+      caption.className = "obj-caption";
+      caption.textContent = `${verts.length.toLocaleString()} vertices, ${edgeList.length.toLocaleString()} edges. Drag to rotate, scroll to zoom.`;
+      stage.append(canvas, caption);
 
       let yaw = 0.55, pitch = 0.35, zoom = 1.6, dragging = false, lx = 0, ly = 0;
 
@@ -842,9 +1297,8 @@
           return [w / 2 + x1 * f * scale * 2.2, h / 2 - y2 * f * scale * 2.2];
         });
 
-        const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#38bdf8";
-        ctx.strokeStyle = accent;
-        ctx.globalAlpha = 0.72;
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#5b8def";
+        ctx.globalAlpha = 0.78;
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (const [a, b] of edgeList) {
@@ -874,7 +1328,7 @@
       return () => window.removeEventListener("resize", onResize);
     }
 
-    // Modular Multi-File Viewer
+    // Multi-file viewer
     function openViewerFor(item) {
       const files = getFilteredSorted().filter((e) => !e.is_dir);
       state.viewerFiles = files;
@@ -884,8 +1338,7 @@
 
     function stepViewer(delta) {
       if (!state.viewerFiles.length) return;
-      const next = (state.viewerIndex + delta + state.viewerFiles.length) % state.viewerFiles.length;
-      state.viewerIndex = next;
+      state.viewerIndex = (state.viewerIndex + delta + state.viewerFiles.length) % state.viewerFiles.length;
       renderViewer();
     }
 
@@ -897,38 +1350,45 @@
       const inlineUrl = fileUrl(item.path, true);
       const dlUrl = fileUrl(item.path, false);
       const stage = document.createElement("div");
-      stage.className = "viewer-stage";
-      stage.innerHTML = `<p>Loading ${item.name}...</p>`;
+      stage.className = "stage";
+      stage.textContent = "";
+      const loadingMsg = document.createElement("p");
+      loadingMsg.style.color = "var(--ink-muted)";
+      loadingMsg.textContent = `Opening ${item.name}…`;
+      stage.appendChild(loadingMsg);
 
       const nav = document.createElement("div");
-      nav.style.display = "flex";
-      nav.style.alignItems = "center";
-      nav.style.gap = "0.45rem";
+      nav.className = "modal-foot-nav";
       if (state.viewerFiles.length > 1) {
         const prev = document.createElement("button");
-        prev.className = "btn secondary sm";
-        prev.textContent = "← Prev";
+        prev.type = "button";
+        prev.className = "btn btn-quiet btn-sm";
+        prev.textContent = "Previous";
         prev.onclick = () => stepViewer(-1);
         const counter = document.createElement("span");
-        counter.className = "muted";
-        counter.textContent = `${state.viewerIndex + 1} / ${state.viewerFiles.length}`;
+        counter.className = "modal-sub";
+        counter.textContent = `${state.viewerIndex + 1} of ${state.viewerFiles.length}`;
         const next = document.createElement("button");
-        next.className = "btn secondary sm";
-        next.textContent = "Next →";
+        next.type = "button";
+        next.className = "btn btn-quiet btn-sm";
+        next.textContent = "Next";
         next.onclick = () => stepViewer(1);
         nav.append(prev, counter, next);
       }
 
       const buttons = [];
       if (PDF_EXT.has(ext) || IMG_EXT.has(ext) || VID_EXT.has(ext)) {
-        buttons.push({ label: "Open Tab", href: inlineUrl, target: "_blank", className: "btn secondary sm" });
+        buttons.push({ label: "Open in tab", href: inlineUrl, target: "_blank", className: "btn btn-quiet btn-sm" });
       }
-      buttons.push({ label: "Download", href: dlUrl, className: "btn sm" });
-      buttons.push({ label: "Close", onClick: closeModal, className: "btn secondary sm" });
+      buttons.push({ label: "Download", href: dlUrl, className: "btn btn-sm" });
+      buttons.push({ label: "Close", onClick: closeModal, className: "btn btn-quiet btn-sm" });
+
+      const subParts = [fmtBytes(item.size), fmtDate(item.modified_epoch)];
+      if (ext) subParts.push(ext.toLowerCase());
 
       openModal({
         title: item.name,
-        sub: `${fmtBytes(item.size)} · ${fmtDate(item.modified_epoch)}${ext ? " · ." + ext.toUpperCase() : ""}`,
+        sub: subParts.join(", "),
         bodyEl: stage,
         footLeft: nav,
         buttons,
@@ -956,12 +1416,22 @@
         } else if (AUD_EXT.has(ext)) {
           stage.innerHTML = "";
           const card = document.createElement("div");
-          card.className = "audio-card";
-          card.innerHTML = `<div class="file-ico aud" style="margin:0 auto;width:3.4rem;height:3.4rem;">${fileIconSvg("aud")}</div><h4 style="margin:0.8rem 0 0.2rem;">${item.name}</h4><span class="muted">${fmtBytes(item.size)}</span>`;
+          card.className = "audio-stage";
+          const ico = document.createElement("div");
+          ico.className = "glyph aud";
+          ico.style.margin = "0 auto";
+          ico.style.width = "3.2rem";
+          ico.style.height = "3.2rem";
+          ico.innerHTML = fileIconSvg("aud");
+          const h4 = document.createElement("h4");
+          h4.textContent = item.name;
+          const sz = document.createElement("span");
+          sz.className = "modal-sub";
+          sz.textContent = fmtBytes(item.size);
           const a = document.createElement("audio");
           a.controls = true;
           a.src = inlineUrl;
-          card.appendChild(a);
+          card.append(ico, h4, sz, a);
           stage.appendChild(card);
         } else if (PDF_EXT.has(ext)) {
           stage.innerHTML = "";
@@ -971,14 +1441,14 @@
           stage.appendChild(frame);
         } else if (MODEL_EXT.has(ext) && item.size <= 25 * 1024 * 1024) {
           const r = await fetch(inlineUrl, { headers: authHeaders() });
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          if (!r.ok) throw new Error(`Server returned HTTP ${r.status}`);
           const text = await r.text();
           if (!stillActive()) return;
           stage.innerHTML = "";
           state.viewerCleanup = mountObjViewer(stage, text);
         } else if (SHEET_EXT.has(ext) && item.size <= 25 * 1024 * 1024) {
           const r = await fetch(inlineUrl, { headers: authHeaders() });
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          if (!r.ok) throw new Error(`Server returned HTTP ${r.status}`);
           const buf = await r.arrayBuffer();
           await loadScript("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
           if (!stillActive()) return;
@@ -987,10 +1457,7 @@
           const tabs = document.createElement("div");
           tabs.className = "sheet-tabs";
           const container = document.createElement("div");
-          container.style.width = "100%";
-          container.style.flex = "1";
-          container.style.minHeight = "0";
-          container.style.overflow = "auto";
+          container.className = "sheet-scroll";
           const showSheet = (name) => {
             const rows = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1 });
             container.innerHTML = "";
@@ -998,11 +1465,12 @@
           };
           wb.SheetNames.forEach((n, idx) => {
             const tb = document.createElement("button");
-            tb.className = `btn sm ${idx === 0 ? "" : "secondary"}`;
+            tb.type = "button";
+            tb.className = `btn btn-sm ${idx === 0 ? "" : "btn-quiet"}`;
             tb.textContent = n;
             tb.onclick = () => {
-              tabs.querySelectorAll("button").forEach((b) => b.classList.add("secondary"));
-              tb.classList.remove("secondary");
+              tabs.querySelectorAll("button").forEach((b) => b.classList.add("btn-quiet"));
+              tb.classList.remove("btn-quiet");
               showSheet(n);
             };
             tabs.appendChild(tb);
@@ -1011,15 +1479,14 @@
           if (wb.SheetNames.length) showSheet(wb.SheetNames[0]);
         } else if (CSV_EXT.has(ext) && item.size <= 15 * 1024 * 1024) {
           const r = await fetch(inlineUrl, { headers: authHeaders() });
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          if (!r.ok) throw new Error(`Server returned HTTP ${r.status}`);
           const text = await r.text();
           if (!stillActive()) return;
-          const rows = parseDelimited(text, ext === "tsv" ? "\t" : ",");
           stage.innerHTML = "";
-          stage.appendChild(buildHtmlTable(rows, 500));
+          stage.appendChild(buildHtmlTable(parseDelimited(text, ext === "tsv" ? "\t" : ","), 500));
         } else if ((JSON_EXT.has(ext) || TXT_EXT.has(ext)) && item.size <= 15 * 1024 * 1024) {
           const r = await fetch(inlineUrl, { headers: authHeaders() });
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          if (!r.ok) throw new Error(`Server returned HTTP ${r.status}`);
           let text = await r.text();
           if (JSON_EXT.has(ext)) {
             try { text = JSON.stringify(JSON.parse(text), null, 2); } catch {}
@@ -1030,38 +1497,57 @@
           pre.textContent = text;
           stage.appendChild(pre);
         } else {
-          stage.innerHTML = `
-            <div class="fallback-card">
-              <div class="file-ico ${fileKind(item)}" style="margin:0 auto;width:3.4rem;height:3.4rem;">${fileIconSvg(fileKind(item))}</div>
-              <h4>${item.name}</h4>
-              <p>In-browser preview isn't available for this file type or size (${fmtBytes(item.size)}). Click Download below to save it.</p>
-              <a class="btn" href="${dlUrl}">Download File</a>
-            </div>`;
+          stage.innerHTML = "";
+          const box = document.createElement("div");
+          box.className = "fallback-box";
+          const ico = document.createElement("div");
+          ico.className = `glyph ${fileKind(item)}`;
+          ico.style.margin = "0 auto";
+          ico.style.width = "3.2rem";
+          ico.style.height = "3.2rem";
+          ico.innerHTML = fileIconSvg(fileKind(item));
+          const h4 = document.createElement("h4");
+          h4.textContent = "No inline preview for this file";
+          const p = document.createElement("p");
+          p.textContent = `Download ${item.name} (${fmtBytes(item.size)}) to open it with an app on your device.`;
+          const a = document.createElement("a");
+          a.className = "btn";
+          a.href = dlUrl;
+          a.textContent = "Download file";
+          box.append(ico, h4, p, a);
+          stage.appendChild(box);
         }
       } catch (e) {
         if (!stillActive()) return;
-        stage.innerHTML = `
-          <div class="fallback-card">
-            <h4>Preview unavailable</h4>
-            <p>${e.message}</p>
-            <a class="btn" href="${dlUrl}">Download Instead</a>
-          </div>`;
+        stage.innerHTML = "";
+        const box = document.createElement("div");
+        box.className = "fallback-box";
+        const h4 = document.createElement("h4");
+        h4.textContent = "Preview could not load";
+        const p = document.createElement("p");
+        p.textContent = e.message;
+        const a = document.createElement("a");
+        a.className = "btn";
+        a.href = dlUrl;
+        a.textContent = "Download file";
+        box.append(h4, p, a);
+        stage.appendChild(box);
       }
     }
 
-    // API Calls
+    // Data loading
     async function loadHealth() {
       try {
         const r = await fetch("/api/health");
         if (!r.ok) throw new Error();
         const d = await r.json();
-        $("liveBadge").textContent = "LIVE";
-        $("liveBadge").classList.remove("offline");
-        $("authBadge").style.display = d.auth_enabled ? "inline-flex" : "none";
-        $("hostSub").textContent = `${location.hostname} · v${d.version} · Local Network`;
+        $("statusLamp").classList.remove("offline");
+        $("statusText").textContent = "Online";
+        $("accessNote").hidden = !d.auth_enabled;
+        $("hostLabel").textContent = `${location.hostname}, version ${d.version}`;
       } catch {
-        $("liveBadge").textContent = "OFFLINE";
-        $("liveBadge").classList.add("offline");
+        $("statusLamp").classList.add("offline");
+        $("statusText").textContent = "Unreachable";
       }
     }
 
@@ -1072,13 +1558,13 @@
         const d = await res.json();
         const pct = d.total_bytes ? Math.min(100, Math.round((d.used_bytes / d.total_bytes) * 100)) : 0;
         $("storageStats").innerHTML =
-          `<strong>${fmtBytes(d.used_bytes)}</strong> used of <strong>${fmtBytes(d.total_bytes)}</strong> &nbsp;·&nbsp; ${fmtBytes(d.available_bytes)} free (${pct}%)`;
+          `<strong>${fmtBytes(d.used_bytes)}</strong> used of ${fmtBytes(d.total_bytes)}, ${fmtBytes(d.available_bytes)} free (${pct}%)`;
         const bar = $("storageBar");
         bar.style.width = `${pct}%`;
         bar.classList.toggle("warn", pct >= 75 && pct < 90);
         bar.classList.toggle("danger", pct >= 90);
       } catch {
-        $("storageStats").textContent = "Drive stats unavailable";
+        $("storageStats").textContent = "Drive capacity unavailable";
       }
     }
 
@@ -1086,6 +1572,7 @@
       const bc = $("breadcrumbs");
       bc.innerHTML = "";
       const rootBtn = document.createElement("button");
+      rootBtn.type = "button";
       rootBtn.className = `crumb ${state.path ? "" : "current"}`;
       rootBtn.textContent = "Seagate";
       rootBtn.onclick = () => navigate("");
@@ -1095,18 +1582,20 @@
       let acc = "";
       parts.forEach((p, idx) => {
         const sep = document.createElement("span");
+        sep.className = "crumb-sep";
         sep.textContent = "/";
         bc.appendChild(sep);
         acc = acc ? `${acc}/${p}` : p;
         const target = acc;
         const b = document.createElement("button");
+        b.type = "button";
         b.className = `crumb ${idx === parts.length - 1 ? "current" : ""}`;
         b.textContent = p;
         b.onclick = () => navigate(target);
         bc.appendChild(b);
       });
 
-      $("overlayTarget").textContent = `Target folder: ${state.path ? "/" + state.path : "/ (Seagate)"}`;
+      $("overlayTarget").textContent = state.path ? `Saving to /${state.path}` : "Saving to Seagate root";
     }
 
     function navigate(path) {
@@ -1122,19 +1611,19 @@
         const res = await fetch(`/api/files?path=${encodeURIComponent(state.path)}`, { headers: authHeaders() });
         if (res.status === 401) {
           state.entries = [];
-          renderEmpty("Authentication required", "Click \"Auth\" at the top to unlock the Seagate drive.");
+          renderEmpty("Token required", "Select Access in the header and enter your token to view files on this drive.");
           return;
         }
         if (!res.ok) {
           const e = await res.json().catch(() => ({ error: res.statusText }));
-          toast(e.error || "Failed to load folder", "err");
+          toast(e.error || "Could not load folder", "err");
           return;
         }
         const data = await res.json();
         state.entries = data.entries || [];
         renderEntries();
       } catch (e) {
-        toast(`Network error: ${e.message}`, "err");
+        toast(`Connection error: ${e.message}`, "err");
       }
     }
 
@@ -1153,16 +1642,11 @@
 
     function renderEmpty(title, desc) {
       $("browserContent").innerHTML = `
-        <div class="empty">
-          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-          </svg>
-          <strong>${title}</strong>
-          <span>${desc}</span>
+        <div class="empty-state">
+          <h2>${title}</h2>
+          <p>${desc}</p>
         </div>`;
-      $("kpiFolders").textContent = "0";
-      $("kpiFiles").textContent = "0";
-      $("kpiSize").textContent = "0 B";
+      $("folderSummary").textContent = "";
     }
 
     function renderEntries() {
@@ -1172,8 +1656,10 @@
 
       if (!items.length) {
         renderEmpty(
-          state.search ? "No matching items" : "This folder is empty",
-          state.search ? "Try clearing your search filter." : "Click Upload or drag files anywhere onto this window."
+          state.search ? "No matching files" : "This folder is empty",
+          state.search
+            ? "Clear the filter to see everything in this folder."
+            : "Use Upload or drag files onto this window to store them on the drive."
         );
         return;
       }
@@ -1181,50 +1667,54 @@
       const folderCount = items.filter((i) => i.is_dir).length;
       const fileCount = items.length - folderCount;
       const totalBytes = items.reduce((s, i) => s + (i.is_dir ? 0 : i.size), 0);
-      $("kpiFolders").textContent = String(folderCount);
-      $("kpiFiles").textContent = String(fileCount);
-      $("kpiSize").textContent = fmtBytes(totalBytes);
+      const summaryParts = [];
+      if (folderCount) summaryParts.push(`${folderCount} folder${folderCount === 1 ? "" : "s"}`);
+      if (fileCount) summaryParts.push(`${fileCount} file${fileCount === 1 ? "" : "s"}`);
+      if (totalBytes) summaryParts.push(fmtBytes(totalBytes));
+      $("folderSummary").textContent = summaryParts.join(", ");
 
       const root = $("browserContent");
       root.innerHTML = "";
 
       if (state.view === "grid") {
         const grid = document.createElement("div");
-        grid.className = "grid";
+        grid.className = "file-grid";
         for (const item of items) {
           const kind = fileKind(item);
           const tile = document.createElement("div");
-          tile.className = "tile";
+          tile.className = "grid-tile";
 
-          const top = document.createElement("div");
-          top.className = "tile-top";
+          const head = document.createElement("div");
+          head.className = "tile-head";
           const ico = document.createElement("div");
-          ico.className = `file-ico ${kind}`;
+          ico.className = `glyph ${kind}`;
           ico.innerHTML = fileIconSvg(kind);
-          const meta = document.createElement("span");
-          meta.className = "tile-meta";
-          meta.textContent = item.is_dir ? "Folder" : fmtBytes(item.size);
-          top.append(ico, meta);
+          const size = document.createElement("span");
+          size.className = "tile-size";
+          size.textContent = item.is_dir ? "Folder" : fmtBytes(item.size);
+          head.append(ico, size);
 
-          const name = document.createElement("div");
-          name.className = "tile-name";
+          const name = document.createElement("button");
+          name.type = "button";
+          name.className = "tile-title";
           name.textContent = item.name;
           name.onclick = () => (item.is_dir ? navigate(item.path) : openViewerFor(item));
 
           const actions = document.createElement("div");
           actions.className = "tile-actions";
-          const primary = document.createElement("button");
-          primary.className = "btn secondary sm";
-          primary.style.flex = "1";
-          primary.textContent = item.is_dir ? "Open" : "View";
-          primary.onclick = () => (item.is_dir ? navigate(item.path) : openViewerFor(item));
-          const del = document.createElement("button");
-          del.className = "btn danger sm";
-          del.textContent = "Delete";
-          del.onclick = () => confirmDelete(item);
-          actions.append(primary, del);
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "btn btn-quiet btn-sm";
+          openBtn.textContent = item.is_dir ? "Open" : "View";
+          openBtn.onclick = () => (item.is_dir ? navigate(item.path) : openViewerFor(item));
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = () => confirmDelete(item);
+          actions.append(openBtn, delBtn);
 
-          tile.append(top, name, actions);
+          tile.append(head, name, actions);
           grid.appendChild(tile);
         }
         root.appendChild(grid);
@@ -1232,9 +1722,10 @@
       }
 
       const wrap = document.createElement("div");
-      wrap.className = "table-wrap";
+      wrap.className = "table-scroll";
       const table = document.createElement("table");
-      table.innerHTML = `<thead><tr><th>Name</th><th class="right hide-sm">Modified</th><th class="right">Size</th><th class="right">Actions</th></tr></thead>`;
+      table.className = "file-table";
+      table.innerHTML = `<thead><tr><th>Name</th><th class="col-right hide-sm">Modified</th><th class="col-right">Size</th><th class="col-right">Actions</th></tr></thead>`;
       const tbody = document.createElement("tbody");
 
       for (const item of items) {
@@ -1242,39 +1733,41 @@
         const tr = document.createElement("tr");
 
         const tdName = document.createElement("td");
-        const main = document.createElement("div");
-        main.className = "item-main";
+        const cell = document.createElement("div");
+        cell.className = "entry-cell";
         const ico = document.createElement("div");
-        ico.className = `file-ico ${kind}`;
+        ico.className = `glyph ${kind}`;
         ico.innerHTML = fileIconSvg(kind);
         const link = document.createElement("button");
-        link.className = "item-link";
+        link.type = "button";
+        link.className = "entry-name";
         link.textContent = item.name;
         link.onclick = () => (item.is_dir ? navigate(item.path) : openViewerFor(item));
-        main.append(ico, link);
-        tdName.appendChild(main);
+        cell.append(ico, link);
+        tdName.appendChild(cell);
 
         const tdDate = document.createElement("td");
-        tdDate.className = "right muted hide-sm";
+        tdDate.className = "col-num hide-sm";
         tdDate.textContent = fmtDate(item.modified_epoch);
 
         const tdSize = document.createElement("td");
-        tdSize.className = "right muted";
+        tdSize.className = "col-num";
         tdSize.textContent = item.is_dir ? "—" : fmtBytes(item.size);
 
         const tdAct = document.createElement("td");
-        tdAct.className = "right";
+        tdAct.className = "col-right";
         const act = document.createElement("div");
         act.className = "row-actions";
         if (!item.is_dir) {
           const dl = document.createElement("a");
-          dl.className = "btn secondary sm";
+          dl.className = "btn btn-quiet btn-sm";
           dl.textContent = "Download";
           dl.href = fileUrl(item.path, false);
           act.appendChild(dl);
         }
         const del = document.createElement("button");
-        del.className = "btn danger sm";
+        del.type = "button";
+        del.className = "btn btn-danger btn-sm";
         del.textContent = "Delete";
         del.onclick = () => confirmDelete(item);
         act.appendChild(del);
@@ -1293,17 +1786,17 @@
       const body = document.createElement("div");
       const p = document.createElement("p");
       p.textContent = item.is_dir
-        ? `Delete folder "${item.name}" and everything inside it? This cannot be undone.`
+        ? `Delete the folder "${item.name}" and everything inside it? This cannot be undone.`
         : `Delete "${item.name}" (${fmtBytes(item.size)}) from the Seagate drive?`;
       body.appendChild(p);
       openModal({
-        title: "Confirm delete",
+        title: "Delete item",
         bodyEl: body,
         buttons: [
           { label: "Cancel", onClick: closeModal },
           {
             label: "Delete",
-            className: "btn danger",
+            className: "btn btn-danger-solid",
             onClick: async () => {
               closeModal();
               const r = await fetch(`/api/files/${encodePath(item.path)}`, {
@@ -1311,7 +1804,7 @@
               });
               if (!r.ok) {
                 const e = await r.json().catch(() => ({ error: r.statusText }));
-                toast(e.error || "Delete failed", "err");
+                toast(e.error || "Could not delete item", "err");
                 return;
               }
               toast(`Deleted ${item.name}`, "ok");
@@ -1325,10 +1818,10 @@
     function openMkdirModal() {
       const body = document.createElement("div");
       const p = document.createElement("p");
-      p.textContent = `Create a new folder inside ${state.path ? "/" + state.path : "/ (Seagate)"}.`;
+      p.textContent = `Create inside ${state.path ? "/" + state.path : "Seagate root"}.`;
       const input = document.createElement("input");
-      input.className = "input";
-      input.placeholder = "e.g. backups or photos/2026";
+      input.className = "field";
+      input.placeholder = "Folder name";
       body.append(p, input);
 
       const submit = async () => {
@@ -1351,11 +1844,11 @@
       };
       input.onkeydown = (e) => { if (e.key === "Enter") submit(); };
       openModal({
-        title: "New Folder",
+        title: "New folder",
         bodyEl: body,
         buttons: [
           { label: "Cancel", onClick: closeModal },
-          { label: "Create", className: "btn", onClick: submit },
+          { label: "Create folder", className: "btn", onClick: submit },
         ],
       });
       setTimeout(() => input.focus(), 50);
@@ -1364,11 +1857,11 @@
     function openTokenModal() {
       const body = document.createElement("div");
       const p = document.createElement("p");
-      p.textContent = "If AUTH_TOKEN is set on your Pi, enter it here. Leave blank for open LAN mode.";
+      p.textContent = "Enter the server token if AUTH_TOKEN is enabled on the Pi. Leave blank for open local access.";
       const input = document.createElement("input");
-      input.className = "input";
+      input.className = "field";
       input.type = "password";
-      input.placeholder = "Bearer token";
+      input.placeholder = "Access token";
       input.value = state.token;
       body.append(p, input);
 
@@ -1376,12 +1869,12 @@
         state.token = input.value.trim();
         localStorage.setItem("pi_nas_token", state.token);
         closeModal();
-        toast(state.token ? "Auth token saved" : "Auth token cleared", "ok");
+        toast(state.token ? "Saved access token" : "Cleared access token", "ok");
         refresh();
       };
       input.onkeydown = (e) => { if (e.key === "Enter") save(); };
       openModal({
-        title: "Auth Token",
+        title: "Access",
         bodyEl: body,
         buttons: [
           { label: "Cancel", onClick: closeModal },
@@ -1394,7 +1887,7 @@
     function uploadFiles(files) {
       if (!files || !files.length) return;
       if (state.activeXhr) {
-        toast("Wait for the current upload to finish or cancel it.", "err");
+        toast("Finish or cancel the active upload before starting another.", "err");
         return;
       }
       const fd = new FormData();
@@ -1409,20 +1902,20 @@
       $("uploadProgress").classList.add("active");
       $("upTitle").textContent = files.length === 1 ? `Uploading ${files[0].name}` : `Uploading ${files.length} files`;
       $("upFill").style.width = "0%";
-      $("upMeta").textContent = `0% · 0 B / ${fmtBytes(totalBytes)}`;
+      $("upMeta").textContent = `0% of ${fmtBytes(totalBytes)}`;
 
       xhr.upload.onprogress = (ev) => {
         if (!ev.lengthComputable) return;
         const pct = Math.round((ev.loaded / ev.total) * 100);
         const secs = Math.max(0.1, (Date.now() - startedAt) / 1000);
         $("upFill").style.width = `${pct}%`;
-        $("upMeta").textContent = `${pct}% · ${fmtBytes(ev.loaded)} / ${fmtBytes(ev.total)} · ${fmtBytes(ev.loaded / secs)}/s`;
+        $("upMeta").textContent = `${pct}%, ${fmtBytes(ev.loaded)} of ${fmtBytes(ev.total)} at ${fmtBytes(ev.loaded / secs)}/s`;
       };
       const done = () => { state.activeXhr = null; $("uploadProgress").classList.remove("active"); };
       xhr.onload = () => {
         done();
         if (xhr.status >= 200 && xhr.status < 300) {
-          toast(`Uploaded ${files.length} file${files.length === 1 ? "" : "s"} to Seagate`, "ok");
+          toast(`Uploaded ${files.length} file${files.length === 1 ? "" : "s"}`, "ok");
           refresh();
         } else {
           let msg = xhr.statusText;
@@ -1430,7 +1923,7 @@
           toast(`Upload failed: ${msg}`, "err");
         }
       };
-      xhr.onerror = () => { done(); toast("Upload failed (network error)", "err"); };
+      xhr.onerror = () => { done(); toast("Upload failed because the connection dropped.", "err"); };
       xhr.onabort = () => { done(); toast("Upload cancelled"); };
       xhr.open("POST", `/api/upload?path=${encodeURIComponent(state.path)}`);
       if (state.token) xhr.setRequestHeader("Authorization", `Bearer ${state.token}`);
